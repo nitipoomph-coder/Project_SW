@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopFlow — E-Commerce Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Shop<span>Flow</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('home')">🏠 หน้าหลัก</button>
+    <button class="nav-tab" onclick="goPage('products')">🛍️ สินค้า</button>
+    <button class="nav-tab" onclick="goPage('orders')">📦 ออเดอร์</button>
+    <button class="nav-tab" onclick="goPage('shipping')">🚚 จัดส่ง</button>
+    <button class="nav-tab" onclick="goPage('reviews')">⭐ รีวิว</button>
+    <button class="nav-tab" onclick="goPage('profile')">👤 โปรไฟล์</button>
+    <button class="nav-tab admin-tab" onclick="goPage('admin')">🔧 Admin</button>
+  </div>
+  <div class="nav-right">
+    <span id="user-label" style="font-size:0.78rem;color:rgba(255,255,255,0.6)">ยินดีต้อนรับ!</span>
+    <button class="cart-btn" onclick="goPage('cart')">🛒 ตะกร้า <span class="cart-count" id="cart-count">0</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- AUTH -->
+<div id="page-auth" style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:28px;">
+  <div class="auth-card">
+    <div class="auth-logo">Shop<span>Flow</span></div>
+    <p style="text-align:center;color:var(--muted);margin-bottom:24px;font-size:0.86rem;">แพลตฟอร์มช้อปปิ้งออนไลน์ยุคใหม่</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="login-tab" onclick="switchAuth('login')">เข้าสู่ระบบ</div>
+      <div class="auth-tab" id="reg-tab" onclick="switchAuth('register')">สมัครสมาชิก</div>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>อีเมล</label><input type="email" id="login-email" value="user@shop.com"></div>
+      <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="login-pass" value="password"></div>
+      <button class="btn-primary" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+    <div id="reg-form" style="display:none">
+      <div class="form-group"><label>ชื่อผู้ใช้</label><input type="text" id="reg-user" placeholder="ชื่อของคุณ"></div>
+      <div class="form-group"><label>อีเมล</label><input type="email" id="reg-email"></div>
+      <div class="form-group"><label>ที่อยู่</label><input type="text" id="reg-addr" placeholder="บ้านเลขที่ ถนน เมือง"></div>
+      <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="reg-pass"></div>
+      <button class="btn-primary" onclick="doRegister()">สมัครสมาชิก</button>
+    </div>
+    <p style="text-align:center;margin-top:12px;font-size:0.74rem;color:var(--muted)">Admin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5736333a3e3917243f38277934383a">[email&#160;protected]</a> / admin | Courier: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="99faf6ecebf0fceba8d9eaf1f6e9b7faf6f4">[email&#160;protected]</a> / courier1</p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page">
+  <div class="hero">
+    <div class="hero-tag">✦ New Collection 2025</div>
+    <h1>ช้อปสินค้าดี<br><span>ราคาเบา</span> ส่งไว</h1>
+    <p>สินค้าคุณภาพจากทั่วโลก ส่งตรงถึงบ้านคุณ รับประกันความพอใจ 100%</p>
+    <div class="hero-btns">
+      <button class="btn-hero solid" onclick="goPage('products')">เลือกซื้อสินค้า</button>
+      <button class="btn-hero outline" onclick="goPage('shipping')">🚚 ติดตามพัสดุ</button>
+    </div>
+  </div>
+  <div class="section-header"><div class="section-title">สินค้าแนะนำ</div><button class="btn-sm" onclick="goPage('products')">ดูทั้งหมด →</button></div>
+  <div class="products-grid" id="home-products"></div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="page-products" class="page">
+  <div class="section-header"><div class="section-title">🛍️ สินค้าทั้งหมด</div><div class="filter-row" id="filter-row"></div></div>
+  <div class="products-grid" id="all-products"></div>
+</div>
+
+<!-- CART -->
+<div id="page-cart" class="page">
+  <div class="section-header"><div class="section-title">🛒 ตะกร้าสินค้า</div></div>
+  <div class="cart-layout" id="cart-content"></div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="page-checkout" class="page">
+  <div class="section-header"><div class="section-title">💳 ชำระเงิน</div></div>
+  <div class="checkout-layout">
+    <div class="checkout-form">
+      <div class="step-header">📍 ที่อยู่จัดส่ง</div>
+      <div class="form-row">
+        <div class="form-group"><label>ชื่อ</label><input id="ship-name" type="text" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="form-group"><label>เบอร์โทร</label><input id="ship-phone" type="text" placeholder="08X-XXX-XXXX"></div>
+      </div>
+      <div class="form-group"><label>ที่อยู่</label><input id="ship-addr" type="text" placeholder="บ้านเลขที่ ถนน"></div>
+      <div class="form-row">
+        <div class="form-group"><label>เมือง</label><input id="ship-city" type="text" placeholder="กรุงเทพ"></div>
+        <div class="form-group"><label>รหัสไปรษณีย์</label><input id="ship-zip" type="text" placeholder="10110"></div>
+      </div>
+      <div class="step-header" style="margin-top:18px">💳 วิธีชำระเงิน</div>
+      <div class="payment-opts">
+        <div class="pay-opt selected" onclick="selectPay(this,'credit')">💳 บัตรเครดิต</div>
+        <div class="pay-opt" onclick="selectPay(this,'transfer')">🏦 โอนเงิน</div>
+        <div class="pay-opt" onclick="selectPay(this,'cod')">📦 ปลายทาง</div>
+      </div>
+      <button class="place-order-btn" onclick="placeOrder()">✅ ยืนยันคำสั่งซื้อ</button>
+    </div>
+    <div id="checkout-summary"></div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="page-success" class="page">
+  <div class="success-wrap">
+    <div class="success-icon">🎉</div>
+    <h2>คำสั่งซื้อสำเร็จ!</h2>
+    <p id="success-order-id">หมายเลขออเดอร์ —</p>
+    <div class="track-steps">
+      <div class="track-step"><div class="track-dot done">✓</div><div class="track-label">ยืนยัน</div></div>
+      <div class="track-step"><div class="track-dot active">⚙</div><div class="track-label">กำลังเตรียม</div></div>
+      <div class="track-step"><div class="track-dot">🚚</div><div class="track-label">จัดส่ง</div></div>
+      <div class="track-step"><div class="track-dot">🏠</div><div class="track-label">ส่งสำเร็จ</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" style="max-width:160px;margin:0" onclick="goPage('orders')">📦 ออเดอร์</button>
+      <button class="btn-primary" style="max-width:160px;margin:0;background:var(--accent2)" onclick="goPage('shipping')">🚚 ติดตามพัสดุ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div id="page-orders" class="page">
+  <div class="section-header"><div class="section-title">📦 คำสั่งซื้อของฉัน</div></div>
+  <div class="orders-list" id="user-orders-list"></div>
+</div>
+
+<!-- SHIPPING & DELIVERY -->
+<div id="page-shipping" class="page">
+  <div class="shipping-hero">
+    <div class="hero-tag">🚚 Shipping &amp; Delivery System</div>
+    <h2>ติดตามพัสดุของคุณ</h2>
+    <p>ตรวจสอบสถานะ Realtime: รับออเดอร์ → มอบหมาย Courier → แพ็คสินค้า → จัดส่ง → ส่งสำเร็จ</p>
+  </div>
+  <div id="shipping-flow-track"></div>
+  <div style="display:flex;gap:7px;margin-bottom:18px;" id="shipping-tabs">
+    <button class="filter-btn active" onclick="showShippingTab('all',this)">📦 ทั้งหมด</button>
+    <button class="filter-btn" onclick="showShippingTab('pending',this)">📋 รอรับ</button>
+    <button class="filter-btn" onclick="showShippingTab('assigned',this)">🏍️ มอบหมายแล้ว</button>
+    <button class="filter-btn" onclick="showShippingTab('dispatched',this)">🚚 กำลังส่ง</button>
+    <button class="filter-btn" onclick="showShippingTab('delivered',this)">✅ ส่งสำเร็จ</button>
+  </div>
+  <div id="shipment-list-wrap"></div>
+</div>
+
+<!-- REVIEWS -->
+<div id="page-reviews" class="page">
+  <div class="section-header"><div class="section-title">⭐ รีวิวสินค้า</div></div>
+  <div class="review-form">
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:9px">เขียนรีวิว</h3>
+    <div class="form-group"><label>เลือกสินค้า</label><select id="review-product"></select></div>
+    <label style="font-size:0.8rem;font-weight:600">คะแนน</label>
+    <div class="star-picker" id="star-picker">
+      <span class="star-pick" onclick="setStar(1)">☆</span>
+      <span class="star-pick" onclick="setStar(2)">☆</span>
+      <span class="star-pick" onclick="setStar(3)">☆</span>
+      <span class="star-pick" onclick="setStar(4)">☆</span>
+      <span class="star-pick" onclick="setStar(5)">☆</span>
+    </div>
+    <div class="form-group"><label>ความคิดเห็น</label><textarea id="review-comment" rows="3" placeholder="แบ่งปันประสบการณ์ของคุณ..."></textarea></div>
+    <button class="btn-review" onclick="submitReview()">ส่งรีวิว</button>
+  </div>
+  <div class="section-header" style="margin-top:22px"><div class="section-title">รีวิวทั้งหมด</div></div>
+  <div class="review-list" id="review-list"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-profile" class="page">
+  <div class="section-header"><div class="section-title">👤 โปรไฟล์</div></div>
+  <div class="profile-section">
+    <div class="avatar" id="profile-avatar">U</div>
+    <div id="profile-info"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+    <div class="form-group"><label>ชื่อผู้ใช้</label><input id="edit-username" type="text"></div>
+    <div class="form-group"><label>อีเมล</label><input id="edit-email" type="email"></div>
+    <div class="form-group"><label>ที่อยู่</label><input id="edit-address" type="text"></div>
+    <button class="btn-primary" style="max-width:140px" onclick="saveProfile()">บันทึก</button>
+    <button onclick="doLogout()" style="margin-left:9px;padding:10px 20px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.88rem;">ออกจากระบบ</button>
+  </div>
+</div>
+
+<!-- COURIER DASHBOARD -->
+<div id="page-courier" style="display:none;">
+  <div class="courier-dash-layout">
+    <!-- Sidebar -->
+    <div class="courier-sidebar">
+      <div class="courier-sid-header">
+        <div class="courier-sid-avatar" id="c-avatar">C</div>
+        <div class="courier-sid-name" id="c-name">Courier</div>
+        <div class="courier-sid-info" id="c-info">🏍️ กำลังออนไลน์</div>
+        <div class="courier-sid-status">
+          <div class="status-dot online" id="c-status-dot"></div>
+          <span style="font-size:0.76rem" id="c-status-text">พร้อมรับงาน</span>
+          <button class="toggle-status-btn" style="padding:4px 10px;margin-top:0;font-size:0.72rem;" onclick="toggleCourierStatus()">สลับสถานะ</button>
+        </div>
+      </div>
+      <div style="padding:16px 0;">
+        <div style="font-size:0.64rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:0 18px;margin-bottom:5px;">เมนูหลัก</div>
+        <div class="courier-nav-item active" id="c-nav-jobs" onclick="courierNav('jobs',this)"><span class="icon">📦</span> งานของฉัน <span id="c-pending-badge" class="notif-badge" style="margin-left:auto">0</span></div>
+        <div class="courier-nav-item" id="c-nav-map" onclick="courierNav('map',this)"><span class="icon">🗺️</span> แผนที่นำทาง</div>
+        <div class="courier-nav-item" id="c-nav-history" onclick="courierNav('history',this)"><span class="icon">📋</span> ประวัติงาน</div>
+        <div class="courier-nav-item" id="c-nav-earnings" onclick="courierNav('earnings',this)"><span class="icon">💰</span> รายได้</div>
+        <div style="font-size:0.64rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:0 18px;margin:14px 0 5px;">ตั้งค่า</div>
+        <div class="courier-nav-item" id="c-nav-profile" onclick="courierNav('profile',this)"><span class="icon">👤</span> โปรไฟล์</div>
+        <div class="courier-nav-item" onclick="doLogout()"><span class="icon">🚪</span> ออกจากระบบ</div>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="courier-main" id="courier-content"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" style="display:none;">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div style="padding:16px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;">Shop<span style="color:var(--accent)">Flow</span> <span style="font-size:0.58rem;color:var(--gold);font-family:'DM Sans',sans-serif;">ADMIN</span></div>
+      <div class="admin-menu-title">จัดการ</div>
+      <div class="admin-menu-item active" onclick="adminNav('dashboard',this)"><span class="icon">📊</span> แดชบอร์ด</div>
+      <div class="admin-menu-item" onclick="adminNav('products-admin',this)"><span class="icon">📦</span> สินค้า</div>
+      <div class="admin-menu-item" onclick="adminNav('orders-admin',this)"><span class="icon">🛒</span> ออเดอร์</div>
+      <div class="admin-menu-item" onclick="adminNav('users-admin',this)"><span class="icon">👥</span> ผู้ใช้</div>
+      <div class="admin-menu-title">จัดส่ง</div>
+      <div class="admin-menu-item" onclick="adminNav('shipping-admin',this)"><span class="icon">🚚</span> จัดการจัดส่ง</div>
+      <div class="admin-menu-item" onclick="adminNav('couriers-admin',this)"><span class="icon">🏍️</span> Courier</div>
+      <div class="admin-menu-title">วิเคราะห์</div>
+      <div class="admin-menu-item" onclick="adminNav('analytics',this)"><span class="icon">📈</span> Analytics</div>
+      <div class="admin-menu-item" onclick="adminNav('reports',this)"><span class="icon">📄</span> รายงาน</div>
+      <div style="position:absolute;bottom:22px;left:0;right:0;padding:0 14px;">
+        <div class="admin-menu-item" onclick="goPage('home')" style="border-radius:8px;border:1px solid rgba(255,255,255,0.1)"><span class="icon">🏠</span> กลับหน้าหลัก</div>
+      </div>
+    </div>
+    <div class="admin-main" id="admin-content"></div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <h3 id="modal-title">เพิ่มสินค้าใหม่</h3>
+    <div class="product-form">
+      <div class="form-group"><label>ชื่อสินค้า</label><input id="m-name" type="text"></div>
+      <div class="form-group"><label>หมวดหมู่</label>
+        <select id="m-cat"><option>อิเล็กทรอนิกส์</option><option>แฟชั่น</option><option>อาหาร</option><option>กีฬา</option><option>บ้านและสวน</option></select>
+      </div>
+      <div class="form-group"><label>ราคา (฿)</label><input id="m-price" type="number"></div>
+      <div class="form-group"><label>สต็อก</label><input id="m-stock" type="number"></div>
+      <div class="form-group form-full"><label>ไอคอน</label>
+        <div class="emoji-picker" id="emoji-picker">
+          <div class="emoji-opt selected" onclick="selectEmoji(this,'📱')">📱</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'💻')">💻</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'👗')">👗</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'👟')">👟</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎮')">🎮</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'📸')">📸</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎧')">🎧</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🍕')">🍕</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'⚽')">⚽</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🌿')">🌿</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-sm" onclick="saveProduct()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN COURIER MODAL -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <h3>🏍️ มอบหมาย Courier</h3>
+    <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px">ออเดอร์: <strong id="assign-order-label"></strong></p>
+    <div id="courier-select-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="closeAssignModal()">ยกเลิก</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
