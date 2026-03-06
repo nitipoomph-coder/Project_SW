@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopFlow — E-Commerce Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#0f0f14;--paper:#f5f4f0;--accent:#e84c3d;--accent2:#2563eb;
+    --gold:#f59e0b;--green:#10b981;--purple:#7c3aed;--orange:#f97316;
+    --border:#e2e1dc;--muted:#8b8a87;--shadow:0 2px 16px rgba(0,0,0,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+  .nav{background:var(--ink);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;position:sticky;top:0;z-index:100;}
+  .nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;}
+  .nav-brand span{color:var(--accent);}
+  .nav-tabs{display:flex;gap:1px;}
+  .nav-tab{background:none;border:none;color:rgba(255,255,255,0.55);padding:5px 10px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;transition:all 0.2s;}
+  .nav-tab.active,.nav-tab:hover{background:rgba(255,255,255,0.1);color:white;}
+  .nav-tab.admin-tab{color:var(--gold);}
+  .nav-right{display:flex;align-items:center;gap:10px;}
+  .cart-btn{background:var(--accent);border:none;color:white;padding:6px 13px;border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;font-size:0.82rem;}
+  .cart-count{background:white;color:var(--accent);border-radius:50%;width:17px;height:17px;font-size:0.68rem;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .page{display:none;padding:24px 28px;max-width:1200px;margin:0 auto;}
+  .page.active{display:block;}
+  .auth-card{background:white;border-radius:20px;padding:44px;width:100%;max-width:420px;box-shadow:var(--shadow);}
+  .auth-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.9rem;text-align:center;margin-bottom:8px;}
+  .auth-logo span{color:var(--accent);}
+  .auth-tabs{display:flex;background:var(--paper);border-radius:8px;padding:3px;margin-bottom:24px;}
+  .auth-tab{flex:1;text-align:center;padding:7px;border-radius:6px;cursor:pointer;font-weight:500;font-size:0.88rem;transition:all 0.2s;color:var(--muted);}
+  .auth-tab.active{background:white;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+  .form-group{margin-bottom:13px;}
+  .form-group label{display:block;font-size:0.8rem;font-weight:600;margin-bottom:4px;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.87rem;outline:none;transition:border 0.2s;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent2);}
+  .btn-primary{width:100%;padding:11px;background:var(--ink);color:white;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;cursor:pointer;transition:all 0.2s;}
+  .btn-primary:hover{background:#1a1a24;}
+  .hero{background:var(--ink);color:white;border-radius:20px;padding:52px 44px;margin-bottom:32px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;background:var(--accent);border-radius:50%;opacity:0.12;}
+  .hero-tag{font-size:0.7rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .hero h1{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;line-height:1.1;margin-bottom:12px;}
+  .hero h1 span{color:var(--accent);}
+  .hero p{color:rgba(255,255,255,0.7);max-width:460px;line-height:1.6;margin-bottom:22px;}
+  .hero-btns{display:flex;gap:8px;}
+  .btn-hero{padding:10px 24px;border-radius:8px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;font-size:0.88rem;}
+  .btn-hero.solid{background:var(--accent);color:white;}
+  .btn-hero.outline{background:transparent;color:white;border:1.5px solid rgba(255,255,255,0.35);}
+  .btn-hero:hover{transform:translateY(-2px);}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.25rem;}
+  .filter-row{display:flex;gap:5px;flex-wrap:wrap;}
+  .filter-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-size:0.78rem;font-weight:500;transition:all 0.2s;}
+  .filter-btn.active{background:var(--ink);color:white;border-color:var(--ink);}
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+  .product-card{background:white;border-radius:16px;overflow:hidden;transition:all 0.3s;border:1.5px solid transparent;}
+  .product-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,0.11);border-color:var(--accent);}
+  .product-img{height:170px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;position:relative;}
+  .product-badge{position:absolute;top:9px;left:9px;background:var(--accent);color:white;font-size:0.66rem;font-weight:700;padding:2px 7px;border-radius:4px;}
+  .product-info{padding:13px;}
+  .product-name{font-weight:600;font-size:0.9rem;margin-bottom:2px;}
+  .product-cat{font-size:0.74rem;color:var(--muted);margin-bottom:7px;}
+  .product-row{display:flex;align-items:center;justify-content:space-between;}
+  .product-price{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--accent);}
+  .product-stock{font-size:0.7rem;color:var(--green);font-weight:500;}
+  .add-cart-btn{background:var(--ink);color:white;border:none;width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:1rem;transition:all 0.2s;}
+  .add-cart-btn:hover{background:var(--accent);}
+  .stars{color:var(--gold);font-size:0.76rem;margin-bottom:3px;}
+  .cart-layout{display:grid;grid-template-columns:1fr 300px;gap:18px;}
+  .cart-items{background:white;border-radius:16px;padding:20px;}
+  .cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .cart-item-img{width:60px;height:60px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;background:var(--paper);}
+  .cart-item-info{flex:1;}
+  .cart-item-name{font-weight:600;margin-bottom:2px;font-size:0.88rem;}
+  .cart-item-price{color:var(--accent);font-weight:700;font-size:0.9rem;}
+  .qty-ctrl{display:flex;align-items:center;gap:7px;margin-top:5px;}
+  .qty-btn{width:22px;height:22px;border:1.5px solid var(--border);background:none;border-radius:5px;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .qty-btn:hover{background:var(--ink);color:white;border-color:var(--ink);}
+  .qty-num{font-weight:600;width:20px;text-align:center;font-size:0.85rem;}
+  .cart-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.95rem;align-self:flex-start;transition:color 0.2s;}
+  .cart-remove:hover{color:var(--accent);}
+  .cart-summary{background:white;border-radius:16px;padding:20px;height:fit-content;position:sticky;top:70px;}
+  .summary-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.97rem;margin-bottom:16px;}
+  .summary-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.86rem;}
+  .summary-row.total{font-weight:700;font-size:1rem;border-top:2px solid var(--ink);padding-top:9px;margin-top:5px;}
+  .checkout-btn{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;cursor:pointer;transition:all 0.2s;margin-top:12px;}
+  .checkout-btn:hover{background:#c0392b;}
+  .checkout-layout{display:grid;grid-template-columns:1fr 300px;gap:18px;}
+  .checkout-form{background:white;border-radius:16px;padding:26px;}
+  .step-header{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px;padding-bottom:9px;border-bottom:2px solid var(--border);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .payment-opts{display:flex;gap:7px;margin-bottom:16px;}
+  .pay-opt{flex:1;border:1.5px solid var(--border);border-radius:9px;padding:10px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:0.8rem;font-weight:500;}
+  .pay-opt.selected{border-color:var(--accent2);background:#eff6ff;color:var(--accent2);}
+  .place-order-btn{width:100%;padding:12px;background:var(--green);color:white;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;cursor:pointer;transition:all 0.2s;margin-top:18px;}
+  .place-order-btn:hover{background:#059669;}
+  .orders-list{display:flex;flex-direction:column;gap:12px;}
+  .order-card{background:white;border-radius:14px;padding:16px;border:1.5px solid var(--border);transition:all 0.2s;}
+  .order-card:hover{border-color:var(--accent2);box-shadow:var(--shadow);}
+  .order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+  .order-id{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;}
+  .status-badge{padding:3px 8px;border-radius:20px;font-size:0.7rem;font-weight:600;}
+  .status-badge.pending{background:#fef3c7;color:#d97706;}
+  .status-badge.processing{background:#dbeafe;color:var(--accent2);}
+  .status-badge.shipped{background:#d1fae5;color:var(--green);}
+  .status-badge.delivered{background:#e0e7ff;color:var(--purple);}
+  .status-badge.assigned{background:#ffedd5;color:var(--orange);}
+  .status-badge.packaging{background:#fef9c3;color:#ca8a04;}
+  .status-badge.dispatched{background:#cffafe;color:#0891b2;}
+  .order-items-preview{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+  .order-item-tag{background:var(--paper);padding:2px 8px;border-radius:5px;font-size:0.74rem;}
+  .order-bottom{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--muted);}
+  .order-total{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:0.95rem;}
+  .success-wrap{text-align:center;padding:55px 20px;}
+  .success-icon{font-size:4.5rem;margin-bottom:14px;}
+  .success-wrap h2{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:9px;}
+  .success-wrap p{color:var(--muted);margin-bottom:22px;}
+  .track-steps{display:flex;justify-content:center;margin:32px auto;max-width:580px;}
+  .track-step{flex:1;text-align:center;position:relative;}
+  .track-step::before{content:'';position:absolute;top:16px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .track-step:last-child::before{display:none;}
+  .track-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;position:relative;z-index:1;font-size:0.82rem;transition:all 0.3s;}
+  .track-dot.done{background:var(--green);border-color:var(--green);color:white;}
+  .track-dot.active{background:var(--accent2);border-color:var(--accent2);color:white;}
+  .track-label{font-size:0.7rem;color:var(--muted);font-weight:500;}
+  .review-form{background:white;border-radius:16px;padding:20px;margin-bottom:20px;}
+  .star-picker{display:flex;gap:5px;margin:7px 0 13px;}
+  .star-pick{font-size:1.6rem;cursor:pointer;transition:transform 0.2s;}
+  .star-pick:hover{transform:scale(1.2);}
+  .review-list{display:flex;flex-direction:column;gap:11px;}
+  .review-card{background:white;border-radius:12px;padding:15px;border:1.5px solid var(--border);}
+  .review-header{display:flex;justify-content:space-between;margin-bottom:5px;}
+  .reviewer{font-weight:600;font-size:0.86rem;}
+  .review-text{color:var(--muted);font-size:0.83rem;line-height:1.5;}
+  .btn-review{padding:9px 20px;background:var(--accent2);color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.85rem;}
+
+  /* ======= SHIPPING ======= */
+  .shipping-hero{background:linear-gradient(135deg,#0d2b5e 0%,#1a4a8a 60%,#0d2b5e 100%);color:white;border-radius:20px;padding:36px 40px;margin-bottom:24px;position:relative;overflow:hidden;}
+  .shipping-hero::after{content:'🚚';position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:5rem;opacity:0.12;}
+  .shipping-hero h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;margin-bottom:7px;}
+  .shipping-hero p{color:rgba(255,255,255,0.72);font-size:0.87rem;}
+  .flow-track{display:flex;align-items:center;gap:0;background:white;border-radius:16px;padding:20px 24px;margin-bottom:24px;overflow-x:auto;}
+  .flow-step{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+  .flow-arrow{color:var(--muted);font-size:1.1rem;flex-shrink:0;margin:0 6px;margin-top:-16px;}
+  .flow-dot{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:7px;border:2px solid transparent;transition:all 0.3s;}
+  .flow-dot.done{background:#d1fae5;border-color:var(--green);}
+  .flow-dot.active{background:#dbeafe;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(37,99,235,0.14);}
+  .flow-dot.pending-step{background:var(--paper);border-color:var(--border);}
+  .flow-label{font-size:0.7rem;font-weight:600;color:var(--muted);text-align:center;max-width:66px;line-height:1.3;}
+  .flow-label.active-label{color:var(--accent2);}
+  .flow-label.done-label{color:var(--green);}
+  .shipment-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+  .shipment-card{background:white;border-radius:16px;padding:18px;border:1.5px solid var(--border);transition:all 0.3s;}
+  .shipment-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.1);border-color:var(--accent2);}
+  .shipment-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px;}
+  .shipment-id{font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;color:var(--accent2);}
+  .shipment-info-row{display:flex;gap:7px;margin-bottom:7px;font-size:0.82rem;align-items:flex-start;}
+  .shipment-info-row .icon{font-size:0.95rem;width:20px;flex-shrink:0;}
+  .shipment-info-row span{color:var(--muted);}
+  .shipment-info-row strong{color:var(--ink);}
+  .courier-tag{display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:var(--accent2);padding:3px 9px;border-radius:6px;font-size:0.76rem;font-weight:600;}
+  .progress-bar-wrap{background:var(--paper);border-radius:4px;height:6px;margin-top:5px;overflow:hidden;}
+  .progress-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent2),var(--green));transition:width 0.5s;}
+  .progress-label{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-top:4px;}
+  .delivery-confirm-card{background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;border:1.5px solid var(--green);margin-top:12px;}
+  .delivery-confirm-icon{font-size:2.2rem;}
+  .delivery-confirm-text h4{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:3px;font-size:0.95rem;}
+  .delivery-confirm-text p{font-size:0.8rem;color:#065f46;}
+  .confirm-del-btn{margin-left:auto;padding:8px 16px;background:var(--green);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.8rem;white-space:nowrap;transition:all 0.2s;}
+  .confirm-del-btn:hover{background:#059669;}
+  .courier-card{background:white;border-radius:13px;padding:16px;border:1.5px solid var(--border);display:flex;align-items:center;gap:12px;transition:all 0.2s;}
+  .courier-card:hover{border-color:var(--accent2);box-shadow:var(--shadow);}
+  .courier-avatar{width:46px;height:46px;border-radius:50%;background:var(--accent2);color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .courier-info{flex:1;}
+  .courier-name{font-weight:700;font-size:0.9rem;}
+  .courier-details{font-size:0.76rem;color:var(--muted);}
+  .courier-orders{font-size:0.76rem;color:var(--orange);font-weight:600;}
+  .assign-btn{padding:7px 14px;background:var(--accent2);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.78rem;transition:all 0.2s;}
+  .assign-btn:hover{background:#1d4ed8;}
+
+  /* ADMIN */
+  .admin-layout{display:grid;grid-template-columns:205px 1fr;gap:0;min-height:calc(100vh - 60px);}
+  .admin-sidebar{background:var(--ink);color:white;padding:18px 0;}
+  .admin-menu-title{font-size:0.66rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:0 16px;margin-bottom:5px;margin-top:16px;}
+  .admin-menu-item{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;font-size:0.83rem;font-weight:500;transition:all 0.2s;color:rgba(255,255,255,0.62);border-left:3px solid transparent;}
+  .admin-menu-item.active,.admin-menu-item:hover{background:rgba(255,255,255,0.08);color:white;border-left-color:var(--accent);}
+  .admin-menu-item .icon{font-size:0.9rem;width:17px;}
+  .admin-main{padding:24px;background:var(--paper);}
+  .admin-header{margin-bottom:20px;}
+  .admin-header h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.45rem;}
+  .admin-header p{color:var(--muted);font-size:0.83rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .stat-card{background:white;border-radius:13px;padding:16px;border-left:4px solid;}
+  .stat-card.revenue{border-color:var(--green);}
+  .stat-card.orders{border-color:var(--accent2);}
+  .stat-card.users{border-color:var(--purple);}
+  .stat-card.shipping{border-color:var(--orange);}
+  .stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:1.55rem;}
+  .stat-label{color:var(--muted);font-size:0.78rem;margin-top:2px;}
+  .stat-change{font-size:0.74rem;margin-top:4px;}
+  .stat-change.up{color:var(--green);}
+  .stat-change.down{color:var(--accent);}
+  .admin-card{background:white;border-radius:13px;padding:20px;margin-bottom:16px;}
+  .admin-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .admin-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.94rem;}
+  .btn-sm{padding:5px 12px;background:var(--ink);color:white;border:none;border-radius:6px;cursor:pointer;font-size:0.76rem;font-weight:600;transition:all 0.2s;}
+  .btn-sm:hover{background:var(--accent);}
+  .btn-sm.green{background:var(--green);}
+  .btn-sm.red{background:var(--accent);}
+  .btn-sm.orange{background:var(--orange);}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:6px 10px;border-bottom:2px solid var(--border);}
+  td{padding:8px 10px;font-size:0.83rem;border-bottom:1px solid var(--border);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--paper);}
+  .product-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-full{grid-column:1/-1;}
+  .emoji-picker{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+  .emoji-opt{font-size:1.35rem;width:38px;height:38px;border-radius:7px;border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .emoji-opt:hover,.emoji-opt.selected{border-color:var(--accent2);background:#eff6ff;}
+  .chart-bar-wrap{display:flex;align-items:flex-end;gap:5px;height:85px;margin-top:9px;}
+  .chart-bar{flex:1;background:var(--accent2);border-radius:4px 4px 0 0;opacity:0.72;cursor:pointer;}
+  .chart-bar:hover{opacity:1;}
+  .chart-labels{display:flex;gap:5px;margin-top:4px;}
+  .chart-label{flex:1;text-align:center;font-size:0.66rem;color:var(--muted);}
+  .profile-section{background:white;border-radius:16px;padding:26px;max-width:560px;}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--ink);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px;}
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:white;padding:10px 16px;border-radius:10px;font-size:0.83rem;font-weight:500;transform:translateY(80px);opacity:0;transition:all 0.3s;z-index:999;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.success{border-left:4px solid var(--green);}
+  .toast.error{border-left:4px solid var(--accent);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:white;border-radius:20px;padding:26px;width:90%;max-width:490px;max-height:88vh;overflow-y:auto;}
+  .modal h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:16px;}
+  .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+  .btn-cancel{padding:7px 16px;background:var(--paper);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;}
+  .empty{text-align:center;padding:48px;color:var(--muted);}
+  .empty-icon{font-size:2.6rem;margin-bottom:9px;}
+  .badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:0.68rem;font-weight:600;}
+
+  /* ======= COURIER DASHBOARD ======= */
+  #page-courier{min-height:calc(100vh - 60px);background:var(--paper);}
+  .courier-dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 60px);}
+  .courier-sidebar{background:linear-gradient(180deg,#0d2b5e 0%,#1a4a8a 100%);color:white;padding:0;}
+  .courier-sid-header{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.1);}
+  .courier-sid-avatar{width:56px;height:56px;border-radius:50%;background:var(--accent2);color:white;font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .courier-sid-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;}
+  .courier-sid-info{font-size:0.76rem;color:rgba(255,255,255,0.6);margin-top:3px;}
+  .courier-sid-status{display:flex;align-items:center;gap:7px;margin-top:10px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;}
+  .status-dot.online{background:var(--green);}
+  .status-dot.offline{background:var(--muted);}
+  .courier-nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;color:rgba(255,255,255,0.65);border-left:3px solid transparent;}
+  .courier-nav-item.active,.courier-nav-item:hover{background:rgba(255,255,255,0.1);color:white;border-left-color:#60a5fa;}
+  .courier-nav-item .icon{font-size:1rem;width:20px;}
+  .courier-main{padding:28px;background:var(--paper);overflow-y:auto;}
+  .courier-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .c-stat{background:white;border-radius:14px;padding:18px;text-align:center;border-bottom:3px solid;}
+  .c-stat.pending-c{border-color:var(--gold);}
+  .c-stat.active-c{border-color:var(--accent2);}
+  .c-stat.done-c{border-color:var(--green);}
+  .c-stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;}
+  .c-stat-label{font-size:0.78rem;color:var(--muted);margin-top:3px;}
+  .job-card{background:white;border-radius:16px;padding:18px;margin-bottom:14px;border:1.5px solid var(--border);transition:all 0.3s;}
+  .job-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.1);}
+  .job-card.urgent{border-color:var(--accent);background:linear-gradient(135deg,#fff5f5,white);}
+  .job-card.inprogress{border-color:var(--accent2);background:linear-gradient(135deg,#eff6ff,white);}
+  .job-card.done-card{border-color:var(--green);background:linear-gradient(135deg,#f0fdf4,white);opacity:0.85;}
+  .job-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+  .job-id{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;}
+  .job-info-row{display:flex;align-items:flex-start;gap:8px;font-size:0.83rem;margin-bottom:7px;line-height:1.4;}
+  .job-info-row .icon{flex-shrink:0;font-size:0.95rem;}
+  .job-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .job-btn{padding:9px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.83rem;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+  .job-btn.accept{background:var(--green);color:white;}
+  .job-btn.accept:hover{background:#059669;}
+  .job-btn.pickup{background:var(--accent2);color:white;}
+  .job-btn.pickup:hover{background:#1d4ed8;}
+  .job-btn.delivered-btn{background:var(--green);color:white;}
+  .job-btn.delivered-btn:hover{background:#059669;}
+  .job-btn.problem{background:var(--paper);border:1.5px solid var(--border);color:var(--ink);}
+  .job-btn.problem:hover{background:var(--accent);color:white;border-color:var(--accent);}
+  .map-placeholder{background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-radius:12px;height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin-top:12px;position:relative;overflow:hidden;}
+  .map-placeholder::after{content:'📍';position:absolute;bottom:16px;right:24px;font-size:1.8rem;animation:bounce 1.5s infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .earnings-card{background:linear-gradient(135deg,#0f2952,#1a4a8a);color:white;border-radius:16px;padding:20px;margin-bottom:14px;}
+  .earnings-title{font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+  .earnings-amount{font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;}
+  .earnings-sub{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px;}
+  .toggle-status-btn{padding:9px 18px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:white;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.82rem;transition:all 0.2s;margin-top:14px;}
+  .toggle-status-btn:hover{background:rgba(255,255,255,0.2);}
+  .history-table{width:100%;}
+  .history-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.83rem;align-items:center;}
+  .history-row.header{font-weight:700;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+  .courier-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .notif-badge{background:var(--accent);color:white;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Shop<span>Flow</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('home')">🏠 หน้าหลัก</button>
+    <button class="nav-tab" onclick="goPage('products')">🛍️ สินค้า</button>
+    <button class="nav-tab" onclick="goPage('orders')">📦 ออเดอร์</button>
+    <button class="nav-tab" onclick="goPage('shipping')">🚚 จัดส่ง</button>
+    <button class="nav-tab" onclick="goPage('reviews')">⭐ รีวิว</button>
+    <button class="nav-tab" onclick="goPage('profile')">👤 โปรไฟล์</button>
+    <button class="nav-tab admin-tab" onclick="goPage('admin')">🔧 Admin</button>
+  </div>
+  <div class="nav-right">
+    <span id="user-label" style="font-size:0.78rem;color:rgba(255,255,255,0.6)">ยินดีต้อนรับ!</span>
+    <button class="cart-btn" onclick="goPage('cart')">🛒 ตะกร้า <span class="cart-count" id="cart-count">0</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- AUTH -->
+<div id="page-auth" style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:28px;">
+  <div class="auth-card">
+    <div class="auth-logo">Shop<span>Flow</span></div>
+    <p style="text-align:center;color:var(--muted);margin-bottom:24px;font-size:0.86rem;">แพลตฟอร์มช้อปปิ้งออนไลน์ยุคใหม่</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="login-tab" onclick="switchAuth('login')">เข้าสู่ระบบ</div>
+      <div class="auth-tab" id="reg-tab" onclick="switchAuth('register')">สมัครสมาชิก</div>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>อีเมล</label><input type="email" id="login-email" value="user@shop.com"></div>
+      <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="login-pass" value="password"></div>
+      <button class="btn-primary" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+    <div id="reg-form" style="display:none">
+      <div class="form-group"><label>ชื่อผู้ใช้</label><input type="text" id="reg-user" placeholder="ชื่อของคุณ"></div>
+      <div class="form-group"><label>อีเมล</label><input type="email" id="reg-email"></div>
+      <div class="form-group"><label>ที่อยู่</label><input type="text" id="reg-addr" placeholder="บ้านเลขที่ ถนน เมือง"></div>
+      <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="reg-pass"></div>
+      <button class="btn-primary" onclick="doRegister()">สมัครสมาชิก</button>
+    </div>
+    <p style="text-align:center;margin-top:12px;font-size:0.74rem;color:var(--muted)">Admin: admin@shop.com / admin | Courier: courier1@shop.com / courier1</p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page">
+  <div class="hero">
+    <div class="hero-tag">✦ New Collection 2025</div>
+    <h1>ช้อปสินค้าดี<br><span>ราคาเบา</span> ส่งไว</h1>
+    <p>สินค้าคุณภาพจากทั่วโลก ส่งตรงถึงบ้านคุณ รับประกันความพอใจ 100%</p>
+    <div class="hero-btns">
+      <button class="btn-hero solid" onclick="goPage('products')">เลือกซื้อสินค้า</button>
+      <button class="btn-hero outline" onclick="goPage('shipping')">🚚 ติดตามพัสดุ</button>
+    </div>
+  </div>
+  <div class="section-header"><div class="section-title">สินค้าแนะนำ</div><button class="btn-sm" onclick="goPage('products')">ดูทั้งหมด →</button></div>
+  <div class="products-grid" id="home-products"></div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="page-products" class="page">
+  <div class="section-header"><div class="section-title">🛍️ สินค้าทั้งหมด</div><div class="filter-row" id="filter-row"></div></div>
+  <div class="products-grid" id="all-products"></div>
+</div>
+
+<!-- CART -->
+<div id="page-cart" class="page">
+  <div class="section-header"><div class="section-title">🛒 ตะกร้าสินค้า</div></div>
+  <div class="cart-layout" id="cart-content"></div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="page-checkout" class="page">
+  <div class="section-header"><div class="section-title">💳 ชำระเงิน</div></div>
+  <div class="checkout-layout">
+    <div class="checkout-form">
+      <div class="step-header">📍 ที่อยู่จัดส่ง</div>
+      <div class="form-row">
+        <div class="form-group"><label>ชื่อ</label><input id="ship-name" type="text" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="form-group"><label>เบอร์โทร</label><input id="ship-phone" type="text" placeholder="08X-XXX-XXXX"></div>
+      </div>
+      <div class="form-group"><label>ที่อยู่</label><input id="ship-addr" type="text" placeholder="บ้านเลขที่ ถนน"></div>
+      <div class="form-row">
+        <div class="form-group"><label>เมือง</label><input id="ship-city" type="text" placeholder="กรุงเทพ"></div>
+        <div class="form-group"><label>รหัสไปรษณีย์</label><input id="ship-zip" type="text" placeholder="10110"></div>
+      </div>
+      <div class="step-header" style="margin-top:18px">💳 วิธีชำระเงิน</div>
+      <div class="payment-opts">
+        <div class="pay-opt selected" onclick="selectPay(this,'credit')">💳 บัตรเครดิต</div>
+        <div class="pay-opt" onclick="selectPay(this,'transfer')">🏦 โอนเงิน</div>
+        <div class="pay-opt" onclick="selectPay(this,'cod')">📦 ปลายทาง</div>
+      </div>
+      <button class="place-order-btn" onclick="placeOrder()">✅ ยืนยันคำสั่งซื้อ</button>
+    </div>
+    <div id="checkout-summary"></div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="page-success" class="page">
+  <div class="success-wrap">
+    <div class="success-icon">🎉</div>
+    <h2>คำสั่งซื้อสำเร็จ!</h2>
+    <p id="success-order-id">หมายเลขออเดอร์ —</p>
+    <div class="track-steps">
+      <div class="track-step"><div class="track-dot done">✓</div><div class="track-label">ยืนยัน</div></div>
+      <div class="track-step"><div class="track-dot active">⚙</div><div class="track-label">กำลังเตรียม</div></div>
+      <div class="track-step"><div class="track-dot">🚚</div><div class="track-label">จัดส่ง</div></div>
+      <div class="track-step"><div class="track-dot">🏠</div><div class="track-label">ส่งสำเร็จ</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" style="max-width:160px;margin:0" onclick="goPage('orders')">📦 ออเดอร์</button>
+      <button class="btn-primary" style="max-width:160px;margin:0;background:var(--accent2)" onclick="goPage('shipping')">🚚 ติดตามพัสดุ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div id="page-orders" class="page">
+  <div class="section-header"><div class="section-title">📦 คำสั่งซื้อของฉัน</div></div>
+  <div class="orders-list" id="user-orders-list"></div>
+</div>
+
+<!-- SHIPPING & DELIVERY -->
+<div id="page-shipping" class="page">
+  <div class="shipping-hero">
+    <div class="hero-tag">🚚 Shipping &amp; Delivery System</div>
+    <h2>ติดตามพัสดุของคุณ</h2>
+    <p>ตรวจสอบสถานะ Realtime: รับออเดอร์ → มอบหมาย Courier → แพ็คสินค้า → จัดส่ง → ส่งสำเร็จ</p>
+  </div>
+  <div id="shipping-flow-track"></div>
+  <div style="display:flex;gap:7px;margin-bottom:18px;" id="shipping-tabs">
+    <button class="filter-btn active" onclick="showShippingTab('all',this)">📦 ทั้งหมด</button>
+    <button class="filter-btn" onclick="showShippingTab('pending',this)">📋 รอรับ</button>
+    <button class="filter-btn" onclick="showShippingTab('assigned',this)">🏍️ มอบหมายแล้ว</button>
+    <button class="filter-btn" onclick="showShippingTab('dispatched',this)">🚚 กำลังส่ง</button>
+    <button class="filter-btn" onclick="showShippingTab('delivered',this)">✅ ส่งสำเร็จ</button>
+  </div>
+  <div id="shipment-list-wrap"></div>
+</div>
+
+<!-- REVIEWS -->
+<div id="page-reviews" class="page">
+  <div class="section-header"><div class="section-title">⭐ รีวิวสินค้า</div></div>
+  <div class="review-form">
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:9px">เขียนรีวิว</h3>
+    <div class="form-group"><label>เลือกสินค้า</label><select id="review-product"></select></div>
+    <label style="font-size:0.8rem;font-weight:600">คะแนน</label>
+    <div class="star-picker" id="star-picker">
+      <span class="star-pick" onclick="setStar(1)">☆</span>
+      <span class="star-pick" onclick="setStar(2)">☆</span>
+      <span class="star-pick" onclick="setStar(3)">☆</span>
+      <span class="star-pick" onclick="setStar(4)">☆</span>
+      <span class="star-pick" onclick="setStar(5)">☆</span>
+    </div>
+    <div class="form-group"><label>ความคิดเห็น</label><textarea id="review-comment" rows="3" placeholder="แบ่งปันประสบการณ์ของคุณ..."></textarea></div>
+    <button class="btn-review" onclick="submitReview()">ส่งรีวิว</button>
+  </div>
+  <div class="section-header" style="margin-top:22px"><div class="section-title">รีวิวทั้งหมด</div></div>
+  <div class="review-list" id="review-list"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-profile" class="page">
+  <div class="section-header"><div class="section-title">👤 โปรไฟล์</div></div>
+  <div class="profile-section">
+    <div class="avatar" id="profile-avatar">U</div>
+    <div id="profile-info"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+    <div class="form-group"><label>ชื่อผู้ใช้</label><input id="edit-username" type="text"></div>
+    <div class="form-group"><label>อีเมล</label><input id="edit-email" type="email"></div>
+    <div class="form-group"><label>ที่อยู่</label><input id="edit-address" type="text"></div>
+    <button class="btn-primary" style="max-width:140px" onclick="saveProfile()">บันทึก</button>
+    <button onclick="doLogout()" style="margin-left:9px;padding:10px 20px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.88rem;">ออกจากระบบ</button>
+  </div>
+</div>
+
+<!-- COURIER DASHBOARD -->
+<div id="page-courier" style="display:none;">
+  <div class="courier-dash-layout">
+    <!-- Sidebar -->
+    <div class="courier-sidebar">
+      <div class="courier-sid-header">
+        <div class="courier-sid-avatar" id="c-avatar">C</div>
+        <div class="courier-sid-name" id="c-name">Courier</div>
+        <div class="courier-sid-info" id="c-info">🏍️ กำลังออนไลน์</div>
+        <div class="courier-sid-status">
+          <div class="status-dot online" id="c-status-dot"></div>
+          <span style="font-size:0.76rem" id="c-status-text">พร้อมรับงาน</span>
+          <button class="toggle-status-btn" style="padding:4px 10px;margin-top:0;font-size:0.72rem;" onclick="toggleCourierStatus()">สลับสถานะ</button>
+        </div>
+      </div>
+      <div style="padding:16px 0;">
+        <div style="font-size:0.64rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:0 18px;margin-bottom:5px;">เมนูหลัก</div>
+        <div class="courier-nav-item active" id="c-nav-jobs" onclick="courierNav('jobs',this)"><span class="icon">📦</span> งานของฉัน <span id="c-pending-badge" class="notif-badge" style="margin-left:auto">0</span></div>
+        <div class="courier-nav-item" id="c-nav-map" onclick="courierNav('map',this)"><span class="icon">🗺️</span> แผนที่นำทาง</div>
+        <div class="courier-nav-item" id="c-nav-history" onclick="courierNav('history',this)"><span class="icon">📋</span> ประวัติงาน</div>
+        <div class="courier-nav-item" id="c-nav-earnings" onclick="courierNav('earnings',this)"><span class="icon">💰</span> รายได้</div>
+        <div style="font-size:0.64rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:0 18px;margin:14px 0 5px;">ตั้งค่า</div>
+        <div class="courier-nav-item" id="c-nav-profile" onclick="courierNav('profile',this)"><span class="icon">👤</span> โปรไฟล์</div>
+        <div class="courier-nav-item" onclick="doLogout()"><span class="icon">🚪</span> ออกจากระบบ</div>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="courier-main" id="courier-content"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" style="display:none;">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div style="padding:16px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;">Shop<span style="color:var(--accent)">Flow</span> <span style="font-size:0.58rem;color:var(--gold);font-family:'DM Sans',sans-serif;">ADMIN</span></div>
+      <div class="admin-menu-title">จัดการ</div>
+      <div class="admin-menu-item active" onclick="adminNav('dashboard',this)"><span class="icon">📊</span> แดชบอร์ด</div>
+      <div class="admin-menu-item" onclick="adminNav('products-admin',this)"><span class="icon">📦</span> สินค้า</div>
+      <div class="admin-menu-item" onclick="adminNav('orders-admin',this)"><span class="icon">🛒</span> ออเดอร์</div>
+      <div class="admin-menu-item" onclick="adminNav('users-admin',this)"><span class="icon">👥</span> ผู้ใช้</div>
+      <div class="admin-menu-title">จัดส่ง</div>
+      <div class="admin-menu-item" onclick="adminNav('shipping-admin',this)"><span class="icon">🚚</span> จัดการจัดส่ง</div>
+      <div class="admin-menu-item" onclick="adminNav('couriers-admin',this)"><span class="icon">🏍️</span> Courier</div>
+      <div class="admin-menu-title">วิเคราะห์</div>
+      <div class="admin-menu-item" onclick="adminNav('analytics',this)"><span class="icon">📈</span> Analytics</div>
+      <div class="admin-menu-item" onclick="adminNav('reports',this)"><span class="icon">📄</span> รายงาน</div>
+      <div style="position:absolute;bottom:22px;left:0;right:0;padding:0 14px;">
+        <div class="admin-menu-item" onclick="goPage('home')" style="border-radius:8px;border:1px solid rgba(255,255,255,0.1)"><span class="icon">🏠</span> กลับหน้าหลัก</div>
+      </div>
+    </div>
+    <div class="admin-main" id="admin-content"></div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <h3 id="modal-title">เพิ่มสินค้าใหม่</h3>
+    <div class="product-form">
+      <div class="form-group"><label>ชื่อสินค้า</label><input id="m-name" type="text"></div>
+      <div class="form-group"><label>หมวดหมู่</label>
+        <select id="m-cat"><option>อิเล็กทรอนิกส์</option><option>แฟชั่น</option><option>อาหาร</option><option>กีฬา</option><option>บ้านและสวน</option></select>
+      </div>
+      <div class="form-group"><label>ราคา (฿)</label><input id="m-price" type="number"></div>
+      <div class="form-group"><label>สต็อก</label><input id="m-stock" type="number"></div>
+      <div class="form-group form-full"><label>ไอคอน</label>
+        <div class="emoji-picker" id="emoji-picker">
+          <div class="emoji-opt selected" onclick="selectEmoji(this,'📱')">📱</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'💻')">💻</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'👗')">👗</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'👟')">👟</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎮')">🎮</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'📸')">📸</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎧')">🎧</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🍕')">🍕</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'⚽')">⚽</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🌿')">🌿</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-sm" onclick="saveProduct()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN COURIER MODAL -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <h3>🏍️ มอบหมาย Courier</h3>
+    <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px">ออเดอร์: <strong id="assign-order-label"></strong></p>
+    <div id="courier-select-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="closeAssignModal()">ยกเลิก</button></div>
+  </div>
+</div>
+
+<script>
+let state={
+  user:null,cart:[],selectedEmoji:'📱',editingProduct:null,selectedPayment:'credit',
+  filterCat:'ทั้งหมด',shippingFilter:'all',assigningShipId:null,
+  users:[
+    {id:'U001',username:'user_demo',email:'user@shop.com',password:'password',address:'123 ถ.สุขุมวิท กรุงเทพ',role:'user'},
+    {id:'ADM1',username:'admin',email:'admin@shop.com',password:'admin',address:'-',role:'admin'},
+    {id:'CUR1',username:'สมชาย วิ่งเร็ว',email:'courier1@shop.com',password:'courier1',address:'กรุงเทพกลาง',role:'courier',courierId:'C001'},
+    {id:'CUR2',username:'สมหญิง ส่งไว',email:'courier2@shop.com',password:'courier2',address:'กรุงเทพเหนือ',role:'courier',courierId:'C002'},
+    {id:'CUR3',username:'บุญมี ส่งดี',email:'courier3@shop.com',password:'courier3',address:'กรุงเทพใต้',role:'courier',courierId:'C003'},
+    {id:'CUR4',username:'มานะ รวดเร็ว',email:'courier4@shop.com',password:'courier4',address:'กรุงเทพตะวันออก',role:'courier',courierId:'C004'}
+  ],
+  products:[
+    {id:'P001',name:'iPhone 15 Pro',category:'อิเล็กทรอนิกส์',price:42900,stock:25,emoji:'📱',badge:'ขายดี'},
+    {id:'P002',name:'MacBook Air M3',category:'อิเล็กทรอนิกส์',price:41900,stock:12,emoji:'💻',badge:'ใหม่'},
+    {id:'P003',name:'เสื้อยืด Premium',category:'แฟชั่น',price:590,stock:200,emoji:'👗',badge:null},
+    {id:'P004',name:'Nike Air Max',category:'แฟชั่น',price:3990,stock:45,emoji:'👟',badge:'ลด 20%'},
+    {id:'P005',name:'PlayStation 5',category:'อิเล็กทรอนิกส์',price:17900,stock:8,emoji:'🎮',badge:'ใหม่'},
+    {id:'P006',name:'Sony WH-1000XM5',category:'อิเล็กทรอนิกส์',price:11900,stock:30,emoji:'🎧',badge:null},
+    {id:'P007',name:'ฟิตเนสชุดเซ็ต',category:'กีฬา',price:2490,stock:60,emoji:'⚽',badge:null},
+    {id:'P008',name:'กล้อง Mirrorless',category:'อิเล็กทรอนิกส์',price:28900,stock:15,emoji:'📸',badge:'ขายดี'}
+  ],
+  orders:[
+    {id:'ORD-001',userId:'U001',items:[{productId:'P001',qty:1,price:42900}],total:42900,status:'shipped',date:'2025-01-15',payment:'credit',address:'123 ถ.สุขุมวิท'},
+    {id:'ORD-002',userId:'U001',items:[{productId:'P006',qty:1,price:11900},{productId:'P003',qty:2,price:590}],total:13080,status:'delivered',date:'2025-01-10',payment:'transfer',address:'123 ถ.สุขุมวิท'}
+  ],
+  couriers:[
+    {id:'C001',name:'สมชาย วิ่งเร็ว',phone:'081-111-2222',vehicle:'มอเตอร์ไซค์',zone:'กรุงเทพกลาง',activeOrders:3,status:'available'},
+    {id:'C002',name:'สมหญิง ส่งไว',phone:'082-333-4444',vehicle:'รถยนต์',zone:'กรุงเทพเหนือ',activeOrders:1,status:'available'},
+    {id:'C003',name:'บุญมี ส่งดี',phone:'083-555-6666',vehicle:'มอเตอร์ไซค์',zone:'กรุงเทพใต้',activeOrders:5,status:'busy'},
+    {id:'C004',name:'มานะ รวดเร็ว',phone:'084-777-8888',vehicle:'รถยนต์',zone:'กรุงเทพตะวันออก',activeOrders:2,status:'available'}
+  ],
+  shipments:[
+    {id:'SHP-001',orderId:'ORD-001',courierId:'C001',status:'dispatched',dispatchDate:'2025-01-16',deliveryDate:null,trackingCode:'TH123456789',address:'123 ถ.สุขุมวิท กรุงเทพ',steps:{received:true,assigned:true,packaged:true,dispatched:true,delivered:false}},
+    {id:'SHP-002',orderId:'ORD-002',courierId:'C002',status:'delivered',dispatchDate:'2025-01-11',deliveryDate:'2025-01-12',trackingCode:'TH987654321',address:'123 ถ.สุขุมวิท กรุงเทพ',steps:{received:true,assigned:true,packaged:true,dispatched:true,delivered:true}}
+  ],
+  reviews:[
+    {id:'R001',userId:'U001',username:'user_demo',productId:'P001',productName:'iPhone 15 Pro',rating:5,comment:'ดีมากๆ ส่งเร็ว แพ็คดี ของแท้แน่นอน',date:'2025-01-16'},
+    {id:'R002',userId:'U001',username:'user_demo',productId:'P006',productName:'Sony WH-1000XM5',rating:4,comment:'เสียงดีมาก ตัดเสียงเยี่ยม คุ้มค่า',date:'2025-01-12'}
+  ]
+};
+
+// AUTH
+function switchAuth(tab){
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('reg-form').style.display=tab==='register'?'block':'none';
+  document.getElementById('login-tab').classList.toggle('active',tab==='login');
+  document.getElementById('reg-tab').classList.toggle('active',tab==='register');
+}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  const user=state.users.find(u=>u.email===email&&u.password===pass);
+  if(!user){showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง','error');return;}
+  state.user=user;
+  document.getElementById('user-label').textContent='สวัสดี, '+user.username;
+  document.getElementById('page-auth').style.display='none';
+  if(user.role==='admin') goPage('admin');
+  else if(user.role==='courier') goPage('courier');
+  else goPage('home');
+  showToast('✅ เข้าสู่ระบบสำเร็จ!','success');
+}
+function doRegister(){
+  const username=document.getElementById('reg-user').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const addr=document.getElementById('reg-addr').value.trim();
+  const pass=document.getElementById('reg-pass').value.trim();
+  if(!username||!email||!pass){showToast('กรุณากรอกข้อมูลให้ครบ','error');return;}
+  if(state.users.find(u=>u.email===email)){showToast('อีเมลนี้ถูกใช้งานแล้ว','error');return;}
+  const user={id:'U'+Date.now(),username,email,password:pass,address:addr,role:'user'};
+  state.users.push(user);state.user=user;
+  document.getElementById('user-label').textContent='สวัสดี, '+user.username;
+  document.getElementById('page-auth').style.display='none';
+  goPage('home');showToast('🎉 สมัครสมาชิกสำเร็จ!','success');
+}
+function doLogout(){
+  state.user=null;state.cart=[];updateCartCount();
+  document.getElementById('page-auth').style.display='flex';
+  document.querySelectorAll('.page,#page-admin,#page-courier').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+  showToast('ออกจากระบบแล้ว');
+}
+
+// NAV
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+  document.getElementById('page-admin').style.display='none';
+  document.getElementById('page-courier').style.display='none';
+  if(page==='admin'){
+    if(!state.user||state.user.role!=='admin'){showToast('คุณไม่มีสิทธิ์เข้าถึง Admin','error');return;}
+    document.getElementById('page-admin').style.display='block';renderAdminDashboard();
+  }else if(page==='courier'){
+    if(!state.user||state.user.role!=='courier'){showToast('คุณไม่มีสิทธิ์เข้าถึงหน้านี้','error');return;}
+    document.getElementById('page-courier').style.display='block';renderCourierDashboard();
+  }else{
+    const el=document.getElementById('page-'+page);if(!el)return;
+    el.style.display='block';el.classList.add('active');
+  }
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const map={home:0,products:1,orders:2,shipping:3,reviews:4,profile:5,admin:6,courier:6};
+  document.querySelectorAll('.nav-tab')[map[page]]?.classList.add('active');
+  if(page==='home')renderHomeProducts();
+  if(page==='products')renderAllProducts();
+  if(page==='cart')renderCart();
+  if(page==='orders')renderUserOrders();
+  if(page==='shipping')renderShippingPage();
+  if(page==='reviews')renderReviews();
+  if(page==='profile')renderProfile();
+  if(page==='checkout')renderCheckoutSummary();
+}
+
+// PRODUCTS
+function getProductBg(cat){return{'อิเล็กทรอนิกส์':'#e0f2fe','แฟชั่น':'#fce7f3','อาหาร':'#fef9c3','กีฬา':'#dcfce7','บ้านและสวน':'#f0fdf4'}[cat]||'#f3f4f6';}
+function productCard(p){
+  return`<div class="product-card"><div class="product-img" style="background:${getProductBg(p.category)}">${p.badge?`<div class="product-badge">${p.badge}</div>`:''}<span style="font-size:3rem">${p.emoji}</span></div><div class="product-info"><div class="stars">⭐⭐⭐⭐ <span style="color:var(--muted);font-size:0.7rem">(${Math.floor(Math.random()*80+20)})</span></div><div class="product-name">${p.name}</div><div class="product-cat">${p.category}</div><div class="product-row"><div><div class="product-price">฿${p.price.toLocaleString()}</div><div class="product-stock">สต็อก ${p.stock}</div></div><button class="add-cart-btn" onclick="event.stopPropagation();addToCart('${p.id}')">+</button></div></div></div>`;
+}
+function renderHomeProducts(){document.getElementById('home-products').innerHTML=state.products.slice(0,4).map(productCard).join('');}
+function renderAllProducts(){
+  const cats=['ทั้งหมด',...new Set(state.products.map(p=>p.category))];
+  document.getElementById('filter-row').innerHTML=cats.map(c=>`<button class="filter-btn ${state.filterCat===c?'active':''}" onclick="setFilter('${c}')">${c}</button>`).join('');
+  const filtered=state.filterCat==='ทั้งหมด'?state.products:state.products.filter(p=>p.category===state.filterCat);
+  document.getElementById('all-products').innerHTML=filtered.map(productCard).join('');
+}
+function setFilter(cat){state.filterCat=cat;renderAllProducts();}
+
+// CART
+function addToCart(productId){
+  const p=state.products.find(p=>p.id===productId);if(!p)return;
+  const ex=state.cart.find(i=>i.productId===productId);
+  ex?ex.qty++:state.cart.push({productId,qty:1,price:p.price,name:p.name,emoji:p.emoji});
+  updateCartCount();showToast(`🛒 เพิ่ม ${p.name} แล้ว`,'success');
+}
+function updateCartCount(){document.getElementById('cart-count').textContent=state.cart.reduce((s,i)=>s+i.qty,0);}
+function renderCart(){
+  const el=document.getElementById('cart-content');
+  if(state.cart.length===0){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🛒</div><p>ตะกร้าว่างเปล่า</p><button class="btn-sm" style="margin-top:9px" onclick="goPage(\'products\')">เลือกซื้อสินค้า</button></div>';return;}
+  const total=state.cart.reduce((s,i)=>s+i.price*i.qty,0),ship=total>1000?0:50;
+  el.innerHTML=`<div class="cart-items"><h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px">รายการ (${state.cart.length})</h3>${state.cart.map((item,idx)=>`<div class="cart-item"><div class="cart-item-img">${item.emoji}</div><div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-price">฿${item.price.toLocaleString()}</div><div class="qty-ctrl"><button class="qty-btn" onclick="changeQty(${idx},-1)">−</button><span class="qty-num">${item.qty}</span><button class="qty-btn" onclick="changeQty(${idx},1)">+</button></div></div><button class="cart-remove" onclick="removeCartItem(${idx})">✕</button></div>`).join('')}</div><div class="cart-summary"><div class="summary-title">สรุปคำสั่งซื้อ</div><div class="summary-row"><span>ยอดรวม</span><span>฿${total.toLocaleString()}</span></div><div class="summary-row"><span>ค่าจัดส่ง</span><span>${ship===0?'<span style="color:var(--green)">ฟรี!</span>':'฿'+ship}</span></div><div class="summary-row total"><span>ยอดสุทธิ</span><span>฿${(total+ship).toLocaleString()}</span></div><button class="checkout-btn" onclick="goPage('checkout')">ชำระเงิน →</button></div>`;
+}
+function changeQty(idx,d){state.cart[idx].qty+=d;if(state.cart[idx].qty<=0)state.cart.splice(idx,1);updateCartCount();renderCart();}
+function removeCartItem(idx){state.cart.splice(idx,1);updateCartCount();renderCart();}
+
+// CHECKOUT
+function selectPay(el,m){state.selectedPayment=m;document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+function renderCheckoutSummary(){
+  const total=state.cart.reduce((s,i)=>s+i.price*i.qty,0),ship=total>1000?0:50;
+  if(state.user){document.getElementById('ship-name').value=state.user.username;document.getElementById('ship-addr').value=state.user.address;}
+  document.getElementById('checkout-summary').innerHTML=`<div class="cart-summary" style="position:sticky;top:70px;"><div class="summary-title">สรุปรายการ</div>${state.cart.map(i=>`<div class="summary-row" style="font-size:0.78rem"><span>${i.emoji} ${i.name} ×${i.qty}</span><span>฿${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}<hr style="border:none;border-top:1px solid var(--border);margin:8px 0"><div class="summary-row"><span>ค่าจัดส่ง</span><span>${ship===0?'<span style="color:var(--green)">ฟรี</span>':'฿'+ship}</span></div><div class="summary-row total"><span>ยอดรวม</span><span>฿${(total+ship).toLocaleString()}</span></div></div>`;
+}
+function placeOrder(){
+  if(!state.user){showToast('กรุณาเข้าสู่ระบบก่อน','error');return;}
+  if(state.cart.length===0){showToast('ตะกร้าว่างเปล่า','error');return;}
+  const name=document.getElementById('ship-name').value,addr=document.getElementById('ship-addr').value;
+  if(!name||!addr){showToast('กรุณากรอกที่อยู่จัดส่ง','error');return;}
+  const total=state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const orderId='ORD-'+Date.now().toString().slice(-6);
+  const order={id:orderId,userId:state.user.id,items:state.cart.map(i=>({productId:i.productId,qty:i.qty,price:i.price,name:i.name})),total,status:'pending',date:new Date().toISOString().split('T')[0],payment:state.selectedPayment,address:addr+', '+name};
+  state.orders.unshift(order);
+  const sId='SHP-'+Date.now().toString().slice(-6);
+  const tracking='TH'+Math.floor(Math.random()*9e11+1e11);
+  state.shipments.unshift({id:sId,orderId:orderId,courierId:null,status:'pending',dispatchDate:null,deliveryDate:null,trackingCode:tracking,address:addr+', '+name,steps:{received:true,assigned:false,packaged:false,dispatched:false,delivered:false}});
+  state.cart=[];updateCartCount();
+  document.getElementById('success-order-id').textContent='ออเดอร์: '+orderId+' | Tracking: '+tracking;
+  goPage('success');showToast('🎉 สั่งซื้อสำเร็จ!','success');
+}
+
+// ORDERS
+const statusTH={pending:'รอดำเนินการ',processing:'กำลังเตรียม',shipped:'กำลังจัดส่ง',delivered:'ส่งสำเร็จ'};
+function renderUserOrders(){
+  const my=state.orders.filter(o=>!state.user||o.userId===state.user.id);
+  const el=document.getElementById('user-orders-list');
+  if(my.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">📦</div><p>ยังไม่มีคำสั่งซื้อ</p></div>';return;}
+  el.innerHTML=my.map(o=>{
+    const shp=state.shipments.find(s=>s.orderId===o.id);
+    const names=o.items.map(i=>{const p=state.products.find(p=>p.id===i.productId);return p?`${p.emoji} ${p.name} ×${i.qty}`:i.name||'สินค้า';});
+    return`<div class="order-card"><div class="order-top"><div class="order-id">${o.id}</div><span class="status-badge ${o.status}">${statusTH[o.status]}</span></div><div class="order-items-preview">${names.map(n=>`<span class="order-item-tag">${n}</span>`).join('')}</div><div class="order-bottom"><span>📅 ${o.date}${shp?' | 🔍 '+shp.trackingCode:''}</span><div style="display:flex;align-items:center;gap:7px;">${shp?`<button onclick="goPage('shipping')" style="background:var(--accent2);color:white;border:none;padding:3px 9px;border-radius:5px;cursor:pointer;font-size:0.73rem;font-weight:600;">🚚 ติดตาม</button>`:''}<span class="order-total">฿${o.total.toLocaleString()}</span></div></div></div>`;
+  }).join('');
+}
+
+// SHIPPING
+const shipStatusLabel={pending:'รอรับออเดอร์',assigned:'มอบหมาย Courier',packaging:'แพ็คสินค้า',dispatched:'กำลังจัดส่ง',delivered:'ส่งสำเร็จ'};
+const shipStatusCls={pending:'pending',assigned:'assigned',packaging:'packaging',dispatched:'dispatched',delivered:'delivered'};
+
+function renderShippingPage(){renderFlowTrack();renderShipmentList();}
+
+function renderFlowTrack(){
+  const myOrderIds=state.orders.filter(o=>state.user?.role!=='admin'&&o.userId===state.user?.id).map(o=>o.id);
+  const ships=state.user?.role==='admin'?state.shipments:state.shipments.filter(s=>myOrderIds.includes(s.orderId));
+  const latest=ships[0];
+  const steps=[{key:'received',label:'รับออเดอร์',icon:'📋'},{key:'assigned',label:'มอบหมาย Courier',icon:'🏍️'},{key:'packaged',label:'แพ็คสินค้า',icon:'📦'},{key:'dispatched',label:'จัดส่ง',icon:'🚚'},{key:'delivered',label:'ส่งสำเร็จ',icon:'✅'}];
+  if(!latest){document.getElementById('shipping-flow-track').innerHTML='';return;}
+  const html=steps.map((s,i)=>{
+    const done=latest.steps[s.key];
+    const active=!done&&(i===0||latest.steps[steps[i-1]?.key]);
+    const cls=done?'done':active?'active':'pending-step';
+    const lCls=done?'done-label':active?'active-label':'';
+    const arrow=i<steps.length-1?'<div class="flow-arrow">→</div>':'';
+    return`<div class="flow-step"><div class="flow-dot ${cls}">${s.icon}</div><div class="flow-label ${lCls}">${s.label}</div></div>${arrow}`;
+  }).join('');
+  document.getElementById('shipping-flow-track').innerHTML=`<div style="margin-bottom:8px;font-size:0.78rem;color:var(--muted)">📦 ล่าสุด: <strong style="color:var(--ink)">${latest.orderId}</strong> | 🔍 <strong style="color:var(--accent2)">${latest.trackingCode}</strong></div><div class="flow-track">${html}</div>`;
+}
+
+function showShippingTab(filter,btn){
+  state.shippingFilter=filter;
+  document.querySelectorAll('#shipping-tabs .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderShipmentList();
+}
+
+function renderShipmentList(){
+  const myOrderIds=state.user?.role!=='admin'?state.orders.filter(o=>o.userId===state.user?.id).map(o=>o.id):null;
+  let ships=myOrderIds?state.shipments.filter(s=>myOrderIds.includes(s.orderId)):state.shipments;
+  if(state.shippingFilter!=='all')ships=ships.filter(s=>s.status===state.shippingFilter);
+  if(ships.length===0){document.getElementById('shipment-list-wrap').innerHTML='<div class="empty"><div class="empty-icon">🚚</div><p>ไม่มีพัสดุในหมวดนี้</p></div>';return;}
+  document.getElementById('shipment-list-wrap').innerHTML=`<div class="shipment-grid">${ships.map(shipmentCard).join('')}</div>`;
+}
+
+function shipmentCard(s){
+  const courier=state.couriers.find(c=>c.id===s.courierId);
+  const prog={pending:10,assigned:30,packaging:55,dispatched:75,delivered:100}[s.status]||0;
+  const isUser=state.user?.role!=='admin';
+  return`<div class="shipment-card">
+    <div class="shipment-header">
+      <div><div class="shipment-id">${s.id}</div><div style="font-size:0.73rem;color:var(--muted);margin-top:1px">ออเดอร์: ${s.orderId}</div></div>
+      <span class="status-badge ${shipStatusCls[s.status]}">${shipStatusLabel[s.status]}</span>
+    </div>
+    <div class="shipment-info-row"><span class="icon">🔍</span><span>Tracking:</span> <strong>${s.trackingCode}</strong></div>
+    <div class="shipment-info-row"><span class="icon">📍</span><span>ที่อยู่:</span> <strong style="font-size:0.78rem">${s.address}</strong></div>
+    ${courier?`<div class="shipment-info-row"><span class="icon">🏍️</span><span>Courier:</span> <span class="courier-tag">🧑 ${courier.name} | ☎️ ${courier.phone}</span></div>`:'<div class="shipment-info-row"><span class="icon">🏍️</span><span style="color:var(--muted)">ยังไม่มี Courier</span></div>'}
+    ${s.dispatchDate?`<div class="shipment-info-row"><span class="icon">📅</span><span>จัดส่งวันที่:</span> <strong>${s.dispatchDate}</strong></div>`:''}
+    ${s.deliveryDate?`<div class="shipment-info-row"><span class="icon">✅</span><span>ส่งถึงวันที่:</span> <strong>${s.deliveryDate}</strong></div>`:''}
+    <div style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:4px"><span style="font-weight:600;color:var(--muted)">ความคืบหน้า</span><span style="color:var(--accent2);font-weight:700">${prog}%</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${prog}%"></div></div>
+      <div class="progress-label"><span>รับออเดอร์</span><span>ส่งสำเร็จ</span></div>
+    </div>
+    ${s.status==='dispatched'&&isUser?`<div class="delivery-confirm-card"><div class="delivery-confirm-icon">📬</div><div class="delivery-confirm-text"><h4>รับพัสดุแล้ว?</h4><p>กดยืนยันเมื่อได้รับสินค้า</p></div><button class="confirm-del-btn" onclick="confirmDelivery('${s.id}')">ยืนยันรับ ✓</button></div>`:''}
+  </div>`;
+}
+
+function confirmDelivery(shipId){
+  const s=state.shipments.find(s=>s.id===shipId);if(!s)return;
+  s.status='delivered';s.deliveryDate=new Date().toISOString().split('T')[0];s.steps.delivered=true;
+  const o=state.orders.find(o=>o.id===s.orderId);if(o)o.status='delivered';
+  renderShippingPage();showToast('✅ ยืนยันรับสินค้าแล้ว! ขอบคุณที่ใช้บริการ 🎉','success');
+}
+
+// REVIEWS
+let selectedStar=0;
+function setStar(n){selectedStar=n;document.querySelectorAll('#star-picker .star-pick').forEach((s,i)=>{s.textContent=i<n?'⭐':'☆';});}
+function renderReviews(){
+  document.getElementById('review-product').innerHTML=state.products.map(p=>`<option value="${p.id}">${p.emoji} ${p.name}</option>`).join('');
+  document.getElementById('review-list').innerHTML=state.reviews.map(r=>`<div class="review-card"><div class="review-header"><div><div class="reviewer">${r.username}</div><div>${'⭐'.repeat(r.rating)}</div></div><div style="font-size:0.74rem;color:var(--muted)">${r.productName} • ${r.date}</div></div><p class="review-text">${r.comment}</p></div>`).join('');
+}
+function submitReview(){
+  if(selectedStar===0){showToast('กรุณาเลือกคะแนน','error');return;}
+  const comment=document.getElementById('review-comment').value.trim();
+  if(!comment){showToast('กรุณาเขียนความคิดเห็น','error');return;}
+  const pId=document.getElementById('review-product').value;
+  const p=state.products.find(p=>p.id===pId);
+  state.reviews.unshift({id:'R'+Date.now(),userId:state.user?.id||'guest',username:state.user?.username||'Guest',productId:pId,productName:p?.name||'',rating:selectedStar,comment,date:new Date().toISOString().split('T')[0]});
+  document.getElementById('review-comment').value='';setStar(0);renderReviews();
+  showToast('✅ ส่งรีวิวแล้ว!','success');
+}
+
+// PROFILE
+function renderProfile(){
+  if(!state.user)return;
+  document.getElementById('profile-avatar').textContent=state.user.username[0].toUpperCase();
+  document.getElementById('profile-info').innerHTML=`<p style="color:var(--muted);font-size:0.8rem">สมาชิกตั้งแต่ 2025 • ${state.user.role==='admin'?'🔧 Admin':'👤 สมาชิก'}</p>`;
+  document.getElementById('edit-username').value=state.user.username;
+  document.getElementById('edit-email').value=state.user.email;
+  document.getElementById('edit-address').value=state.user.address||'';
+}
+function saveProfile(){
+  state.user.username=document.getElementById('edit-username').value;
+  state.user.email=document.getElementById('edit-email').value;
+  state.user.address=document.getElementById('edit-address').value;
+  document.getElementById('user-label').textContent='สวัสดี, '+state.user.username;
+  showToast('✅ บันทึกข้อมูลแล้ว','success');
+}
+
+// ADMIN
+let currentAdminSection='dashboard';
+function adminNav(section,el){
+  currentAdminSection=section;
+  document.querySelectorAll('.admin-menu-item').forEach(m=>m.classList.remove('active'));
+  el.classList.add('active');renderAdminSection(section);
+}
+function renderAdminDashboard(){renderAdminSection('dashboard');}
+function renderAdminSection(s){
+  const el=document.getElementById('admin-content');
+  if(s==='dashboard')el.innerHTML=dashboardHTML();
+  else if(s==='products-admin')el.innerHTML=adminProductsHTML();
+  else if(s==='orders-admin')el.innerHTML=adminOrdersHTML();
+  else if(s==='users-admin')el.innerHTML=adminUsersHTML();
+  else if(s==='shipping-admin')el.innerHTML=adminShippingHTML();
+  else if(s==='couriers-admin')el.innerHTML=adminCouriersHTML();
+  else if(s==='analytics')el.innerHTML=analyticsHTML();
+  else if(s==='reports')el.innerHTML=reportsHTML();
+}
+
+function dashboardHTML(){
+  const revenue=state.orders.reduce((s,o)=>s+o.total,0);
+  const pendingShip=state.shipments.filter(s=>s.status!=='delivered').length;
+  const h=[60,75,45,85,70,90,65],days=['จ','อ','พ','พฤ','ศ','ส','อา'];
+  return`<div class="admin-header"><h2>📊 แดชบอร์ด</h2><p>ภาพรวมระบบทั้งหมด</p></div>
+  <div class="stats-grid">
+    <div class="stat-card revenue"><div class="stat-val">฿${revenue.toLocaleString()}</div><div class="stat-label">รายได้รวม</div><div class="stat-change up">↑ 12.5%</div></div>
+    <div class="stat-card orders"><div class="stat-val">${state.orders.length}</div><div class="stat-label">คำสั่งซื้อ</div><div class="stat-change up">↑ 8 รายการวันนี้</div></div>
+    <div class="stat-card users"><div class="stat-val">${state.users.filter(u=>u.role!=='admin').length}</div><div class="stat-label">ผู้ใช้</div></div>
+    <div class="stat-card shipping"><div class="stat-val" style="color:var(--orange)">${pendingShip}</div><div class="stat-label">พัสดุรอจัดส่ง</div><div class="stat-change down">ต้องดำเนินการ</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+    <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">ยอดขายรายสัปดาห์</div></div>
+      <div class="chart-bar-wrap">${h.map(v=>`<div class="chart-bar" style="height:${v}%"></div>`).join('')}</div>
+      <div class="chart-labels">${days.map(d=>`<div class="chart-label">${d}</div>`).join('')}</div>
+    </div>
+    <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">พัสดุล่าสุด</div></div>
+      ${state.shipments.slice(0,4).map(s=>`<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.8rem"><span style="color:var(--accent2)">${s.id}</span><span class="status-badge ${shipStatusCls[s.status]}">${shipStatusLabel[s.status]}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function adminProductsHTML(){
+  return`<div class="admin-header"><h2>📦 จัดการสินค้า</h2><p>${state.products.length} รายการ</p></div>
+  <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">รายการสินค้า</div><button class="btn-sm green" onclick="openProductModal(null)">+ เพิ่มสินค้า</button></div>
+  <table><thead><tr><th>สินค้า</th><th>หมวดหมู่</th><th>ราคา</th><th>สต็อก</th><th>จัดการ</th></tr></thead>
+  <tbody>${state.products.map(p=>`<tr><td><span>${p.emoji}</span> ${p.name}</td><td><span class="badge" style="background:#e0e7ff;color:var(--purple)">${p.category}</span></td><td>฿${p.price.toLocaleString()}</td><td><span style="color:${p.stock<15?'var(--accent)':'var(--green)'};font-weight:600">${p.stock}</span></td><td><button class="btn-sm" onclick="openProductModal('${p.id}')">แก้ไข</button> <button class="btn-sm red" onclick="deleteProduct('${p.id}')">ลบ</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function adminOrdersHTML(){
+  return`<div class="admin-header"><h2>🛒 จัดการออเดอร์</h2></div>
+  <div class="admin-card"><table><thead><tr><th>รหัส</th><th>ผู้สั่ง</th><th>ยอด</th><th>ออเดอร์</th><th>พัสดุ</th><th>วันที่</th><th>อัพเดต</th></tr></thead>
+  <tbody>${state.orders.map(o=>{
+    const user=state.users.find(u=>u.id===o.userId);
+    const shp=state.shipments.find(s=>s.orderId===o.id);
+    return`<tr><td style="color:var(--accent2);font-weight:600">${o.id}</td><td>${user?.username||'N/A'}</td><td>฿${o.total.toLocaleString()}</td><td><span class="status-badge ${o.status}">${statusTH[o.status]}</span></td><td>${shp?`<span class="status-badge ${shipStatusCls[shp.status]}">${shipStatusLabel[shp.status]}</span>`:'—'}</td><td>${o.date}</td><td><select onchange="updateOrderStatus('${o.id}',this.value)" style="padding:3px 7px;border:1px solid var(--border);border-radius:5px;font-size:0.76rem;outline:none;">${['pending','processing','shipped','delivered'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${statusTH[s]}</option>`).join('')}</select></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+function adminUsersHTML(){
+  return`<div class="admin-header"><h2>👥 จัดการผู้ใช้</h2></div>
+  <div class="admin-card"><table><thead><tr><th>ID</th><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>ออเดอร์</th></tr></thead>
+  <tbody>${state.users.map(u=>`<tr><td style="font-size:0.75rem;color:var(--muted)">${u.id}</td><td><strong>${u.username}</strong></td><td>${u.email}</td><td><span class="badge" style="background:${u.role==='admin'?'#fef3c7':'#d1fae5'};color:${u.role==='admin'?'#d97706':'var(--green)'}">${u.role}</span></td><td>${state.orders.filter(o=>o.userId===u.id).length}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+// ADMIN SHIPPING
+function adminShippingHTML(){
+  const stats=[
+    {s:'pending',label:'รับออเดอร์',icon:'📋',bg:'#fef3c7',tc:'#d97706'},
+    {s:'assigned',label:'มอบหมาย',icon:'🏍️',bg:'#ffedd5',tc:'var(--orange)'},
+    {s:'packaging',label:'แพ็คสินค้า',icon:'📦',bg:'#fef9c3',tc:'#ca8a04'},
+    {s:'dispatched',label:'กำลังส่ง',icon:'🚚',bg:'#cffafe',tc:'#0891b2'},
+    {s:'delivered',label:'ส่งสำเร็จ',icon:'✅',bg:'#d1fae5',tc:'var(--green)'}
+  ];
+  return`<div class="admin-header"><h2>🚚 จัดการจัดส่ง</h2><p>Flow: รับออเดอร์ → มอบหมาย Courier → แพ็คสินค้า → จัดส่ง → ส่งสำเร็จ</p></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px;">
+    ${stats.map(item=>`<div style="background:${item.bg};border-radius:12px;padding:14px;text-align:center;border:1.5px solid ${item.tc}30;">
+      <div style="font-size:1.6rem;margin-bottom:5px">${item.icon}</div>
+      <div style="font-weight:700;font-size:1.25rem;color:${item.tc}">${state.shipments.filter(s=>s.status===item.s).length}</div>
+      <div style="font-size:0.72rem;color:var(--muted);font-weight:600">${item.label}</div>
+    </div>`).join('')}
+  </div>
+  <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">รายการพัสดุทั้งหมด</div></div>
+  <table><thead><tr><th>พัสดุ</th><th>ออเดอร์</th><th>Tracking</th><th>Courier</th><th>สถานะ</th><th>วันจัดส่ง</th><th>Action</th></tr></thead>
+  <tbody>${state.shipments.map(s=>{
+    const courier=state.couriers.find(c=>c.id===s.courierId);
+    return`<tr><td style="color:var(--accent2);font-weight:600">${s.id}</td><td>${s.orderId}</td><td style="font-size:0.78rem;font-family:monospace">${s.trackingCode}</td><td>${courier?courier.name:'<span style="color:var(--muted)">ยังไม่ได้รับ</span>'}</td><td><span class="status-badge ${shipStatusCls[s.status]}">${shipStatusLabel[s.status]}</span></td><td>${s.dispatchDate||'—'}</td><td style="display:flex;gap:4px;flex-wrap:wrap">
+      ${s.status==='pending'?`<button class="btn-sm orange" onclick="openAssignModal('${s.id}')">มอบหมาย</button>`:''}
+      ${s.status==='assigned'?`<button class="btn-sm" onclick="advanceShipment('${s.id}','packaging')">แพ็คสินค้า</button>`:''}
+      ${s.status==='packaging'?`<button class="btn-sm green" onclick="advanceShipment('${s.id}','dispatched')">จัดส่ง</button>`:''}
+      ${s.status==='dispatched'?`<button class="btn-sm green" onclick="advanceShipment('${s.id}','delivered')">ยืนยันส่ง</button>`:''}
+      ${s.status==='delivered'?`<span style="color:var(--green);font-size:0.78rem;font-weight:600">✓ เสร็จสิ้น</span>`:''}
+    </td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+function adminCouriersHTML(){
+  return`<div class="admin-header"><h2>🏍️ Courier</h2><p>${state.couriers.length} คน</p></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;margin-bottom:18px;">
+    ${state.couriers.map(c=>`<div class="courier-card">
+      <div class="courier-avatar">${c.name[0]}</div>
+      <div class="courier-info">
+        <div class="courier-name">${c.name}</div>
+        <div class="courier-details">☎️ ${c.phone} | ${c.vehicle}</div>
+        <div class="courier-details">📍 ${c.zone}</div>
+        <div class="courier-orders">📦 งานปัจจุบัน: ${c.activeOrders}</div>
+      </div>
+      <span class="status-badge ${c.status==='available'?'shipped':'processing'}">${c.status==='available'?'พร้อม':'ยุ่ง'}</span>
+    </div>`).join('')}
+  </div>
+  <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">ตารางงาน Courier</div></div>
+  <table><thead><tr><th>ชื่อ</th><th>ยานพาหนะ</th><th>โซน</th><th>งานที่รับ</th><th>สถานะ</th></tr></thead>
+  <tbody>${state.couriers.map(c=>`<tr><td><strong>${c.name}</strong><br><span style="font-size:0.74rem;color:var(--muted)">${c.phone}</span></td><td>${c.vehicle}</td><td>${c.zone}</td><td>${state.shipments.filter(s=>s.courierId===c.id&&s.status!=='delivered').length} งาน</td><td><span class="status-badge ${c.status==='available'?'shipped':'processing'}">${c.status==='available'?'พร้อม':'ยุ่ง'}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function openAssignModal(shipId){
+  state.assigningShipId=shipId;
+  const shp=state.shipments.find(s=>s.id===shipId);
+  document.getElementById('assign-order-label').textContent=shp?.orderId||shipId;
+  const avail=state.couriers.filter(c=>c.status==='available');
+  document.getElementById('courier-select-list').innerHTML=avail.map(c=>`<div class="courier-card"><div class="courier-avatar" style="width:40px;height:40px;font-size:0.92rem">${c.name[0]}</div><div class="courier-info"><div class="courier-name">${c.name}</div><div class="courier-details">${c.vehicle} | ${c.zone}</div></div><button class="assign-btn" onclick="assignCourier('${c.id}')">มอบหมาย</button></div>`).join('')||'<p style="color:var(--muted);text-align:center;padding:16px">ไม่มี Courier ว่าง</p>';
+  document.getElementById('assign-modal').classList.add('open');
+}
+function assignCourier(courierId){
+  const s=state.shipments.find(s=>s.id===state.assigningShipId);if(!s)return;
+  s.courierId=courierId;s.status='assigned';s.steps.assigned=true;
+  const c=state.couriers.find(c=>c.id===courierId);if(c)c.activeOrders++;
+  closeAssignModal();renderAdminSection('shipping-admin');
+  showToast(`✅ มอบหมาย ${c?.name} แล้ว`,'success');
+}
+function closeAssignModal(){document.getElementById('assign-modal').classList.remove('open');}
+function advanceShipment(shipId,newStatus){
+  const s=state.shipments.find(s=>s.id===shipId);if(!s)return;
+  s.status=newStatus;
+  if(newStatus==='packaging')s.steps.packaged=true;
+  if(newStatus==='dispatched'){s.steps.dispatched=true;s.dispatchDate=new Date().toISOString().split('T')[0];const o=state.orders.find(o=>o.id===s.orderId);if(o)o.status='shipped';}
+  if(newStatus==='delivered'){s.steps.delivered=true;s.deliveryDate=new Date().toISOString().split('T')[0];const o=state.orders.find(o=>o.id===s.orderId);if(o)o.status='delivered';const c=state.couriers.find(c=>c.id===s.courierId);if(c&&c.activeOrders>0)c.activeOrders--;}
+  renderAdminSection('shipping-admin');showToast(`📦 ${shipId} → ${shipStatusLabel[newStatus]}`,'success');
+}
+
+function analyticsHTML(){
+  const cats=[...new Set(state.products.map(p=>p.category))];
+  const catRev=cats.map(c=>{const ids=state.products.filter(p=>p.category===c).map(p=>p.id);let r=0;state.orders.forEach(o=>o.items.forEach(i=>{if(ids.includes(i.productId))r+=i.price*i.qty;}));return{cat:c,rev:r};});
+  const maxRev=Math.max(...catRev.map(c=>c.rev),1);
+  const shpStats=['pending','assigned','packaging','dispatched','delivered'].map(s=>({s,count:state.shipments.filter(sh=>sh.status===s).length}));
+  return`<div class="admin-header"><h2>📈 Data Analytics</h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">รายได้ตามหมวดหมู่</div></div>
+      ${catRev.map(c=>`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px"><span>${c.cat}</span><span style="font-weight:700">฿${c.rev.toLocaleString()}</span></div><div class="progress-bar-wrap"><div class="progress-bar" style="width:${(c.rev/maxRev*100)}%"></div></div></div>`).join('')}
+    </div>
+    <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">สถานะการจัดส่ง</div></div>
+      ${shpStats.map(item=>`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:0.8rem"><span class="status-badge ${shipStatusCls[item.s]}">${shipStatusLabel[item.s]}</span><span style="font-weight:600">${item.count} พัสดุ</span></div>`).join('')}
+      <hr style="border:none;border-top:1px solid var(--border);margin:9px 0">
+      <div style="font-size:0.8rem;color:var(--muted)">Courier พร้อม: <strong style="color:var(--green)">${state.couriers.filter(c=>c.status==='available').length}/${state.couriers.length}</strong></div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:3px">รีวิวทั้งหมด: <strong style="color:var(--gold)">⭐ ${state.reviews.length}</strong></div>
+    </div>
+  </div>`;
+}
+
+function reportsHTML(){
+  const revenue=state.orders.reduce((s,o)=>s+o.total,0);
+  const delivered=state.shipments.filter(s=>s.status==='delivered').length;
+  return`<div class="admin-header"><h2>📄 รายงาน</h2></div>
+  <div class="admin-card"><div class="admin-card-header"><div class="admin-card-title">สรุปการดำเนินงาน</div><button class="btn-sm" onclick="showToast('📄 กำลังดาวน์โหลด...','success')">📥 Export PDF</button></div>
+  <table><tbody>
+    <tr><td><strong>รายได้รวม</strong></td><td style="font-weight:700;color:var(--green)">฿${revenue.toLocaleString()}</td></tr>
+    <tr><td><strong>ออเดอร์ทั้งหมด</strong></td><td>${state.orders.length} รายการ</td></tr>
+    <tr><td><strong>พัสดุส่งสำเร็จ</strong></td><td style="color:var(--green)">${delivered} พัสดุ</td></tr>
+    <tr><td><strong>พัสดุรอดำเนินการ</strong></td><td style="color:var(--orange)">${state.shipments.filter(s=>s.status!=='delivered').length} พัสดุ</td></tr>
+    <tr><td><strong>Courier ทั้งหมด</strong></td><td>${state.couriers.length} คน</td></tr>
+    <tr><td><strong>ผู้ใช้ทั้งหมด</strong></td><td>${state.users.filter(u=>u.role!=='admin').length} คน</td></tr>
+    <tr><td><strong>สินค้าใกล้หมด</strong></td><td style="color:var(--accent)">${state.products.filter(p=>p.stock<15).map(p=>p.name).join(', ')||'ไม่มี'}</td></tr>
+  </tbody></table></div>`;
+}
+
+function updateOrderStatus(orderId,status){
+  const o=state.orders.find(o=>o.id===orderId);if(o){o.status=status;showToast(`อัพเดต ${orderId}`,'success');}
+}
+
+// PRODUCT MODAL
+function openProductModal(productId){
+  state.editingProduct=productId;
+  document.getElementById('modal-title').textContent=productId?'แก้ไขสินค้า':'เพิ่มสินค้าใหม่';
+  if(productId){
+    const p=state.products.find(p=>p.id===productId);
+    document.getElementById('m-name').value=p.name;document.getElementById('m-price').value=p.price;
+    document.getElementById('m-stock').value=p.stock;document.getElementById('m-cat').value=p.category;
+    state.selectedEmoji=p.emoji;
+    document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.toggle('selected',e.textContent===p.emoji));
+  }else{
+    document.getElementById('m-name').value='';document.getElementById('m-price').value='';
+    document.getElementById('m-stock').value='';state.selectedEmoji='📱';
+  }
+  document.getElementById('product-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('product-modal').classList.remove('open');}
+function selectEmoji(el,emoji){
+  state.selectedEmoji=emoji;
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');
+}
+function saveProduct(){
+  const name=document.getElementById('m-name').value.trim();
+  const price=parseFloat(document.getElementById('m-price').value);
+  const stock=parseInt(document.getElementById('m-stock').value);
+  const category=document.getElementById('m-cat').value;
+  if(!name||!price||!stock){showToast('กรุณากรอกข้อมูลให้ครบ','error');return;}
+  if(state.editingProduct){
+    const p=state.products.find(p=>p.id===state.editingProduct);
+    Object.assign(p,{name,price,stock,category,emoji:state.selectedEmoji});
+  }else{
+    state.products.push({id:'P'+Date.now(),name,price,stock,category,emoji:state.selectedEmoji,badge:null});
+  }
+  closeModal();renderAdminSection('products-admin');showToast('✅ บันทึกสินค้าแล้ว','success');
+}
+function deleteProduct(id){
+  if(!confirm('ต้องการลบสินค้านี้?'))return;
+  state.products=state.products.filter(p=>p.id!==id);
+  renderAdminSection('products-admin');showToast('🗑️ ลบสินค้าแล้ว');
+}
+
+// ========== COURIER DASHBOARD ==========
+let courierSection = 'jobs';
+
+function renderCourierDashboard() {
+  const courier = getMyCourier();
+  if (!courier) return;
+  // Update sidebar info
+  document.getElementById('c-avatar').textContent = state.user.username[0];
+  document.getElementById('c-name').textContent = state.user.username;
+  document.getElementById('c-info').textContent = `🏍️ ${courier.vehicle} | 📍 ${courier.zone}`;
+  updateCourierStatusUI(courier);
+  updatePendingBadge();
+  courierNav('jobs', document.getElementById('c-nav-jobs'));
+}
+
+function getMyCourier() {
+  if (!state.user || state.user.role !== 'courier') return null;
+  return state.couriers.find(c => c.id === state.user.courierId);
+}
+
+function getMyShipments() {
+  const courier = getMyCourier();
+  if (!courier) return [];
+  return state.shipments.filter(s => s.courierId === courier.id);
+}
+
+function updatePendingBadge() {
+  const active = getMyShipments().filter(s => s.status !== 'delivered').length;
+  const badge = document.getElementById('c-pending-badge');
+  if (badge) { badge.textContent = active; badge.style.display = active > 0 ? 'flex' : 'none'; }
+}
+
+function updateCourierStatusUI(courier) {
+  const dot = document.getElementById('c-status-dot');
+  const txt = document.getElementById('c-status-text');
+  if (!dot || !txt) return;
+  const isAvail = courier.status === 'available';
+  dot.className = 'status-dot ' + (isAvail ? 'online' : 'offline');
+  txt.textContent = isAvail ? 'พร้อมรับงาน' : 'ไม่ว่าง (Busy)';
+}
+
+function toggleCourierStatus() {
+  const courier = getMyCourier(); if (!courier) return;
+  courier.status = courier.status === 'available' ? 'busy' : 'available';
+  updateCourierStatusUI(courier);
+  showToast(courier.status === 'available' ? '✅ เปลี่ยนเป็น พร้อมรับงาน' : '⏸️ เปลี่ยนเป็น ไม่ว่าง', 'success');
+}
+
+function courierNav(section, el) {
+  courierSection = section;
+  document.querySelectorAll('.courier-nav-item').forEach(m => m.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderCourierSection(section);
+}
+
+function renderCourierSection(section) {
+  const el = document.getElementById('courier-content');
+  if (section === 'jobs') el.innerHTML = courierJobsHTML();
+  else if (section === 'map') el.innerHTML = courierMapHTML();
+  else if (section === 'history') el.innerHTML = courierHistoryHTML();
+  else if (section === 'earnings') el.innerHTML = courierEarningsHTML();
+  else if (section === 'profile') el.innerHTML = courierProfileHTML();
+}
+
+function courierJobsHTML() {
+  const courier = getMyCourier();
+  const myShips = getMyShipments();
+  const active = myShips.filter(s => !['delivered'].includes(s.status));
+  const done = myShips.filter(s => s.status === 'delivered');
+
+  const pendingCount = active.filter(s => s.status === 'assigned').length;
+  const inProgCount = active.filter(s => s.status === 'packaging' || s.status === 'dispatched').length;
+
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div><h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;">📦 งานของฉัน</h2><p style="color:var(--muted);font-size:0.83rem;">วันนี้ ${new Date().toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p></div>
+      <span class="status-badge ${courier?.status==='available'?'shipped':'processing'}" style="font-size:0.82rem;padding:6px 14px;">${courier?.status==='available'?'🟢 พร้อมรับงาน':'🔴 ไม่ว่าง'}</span>
+    </div>
+    <div class="courier-stats">
+      <div class="c-stat pending-c"><div class="c-stat-num" style="color:var(--gold)">${pendingCount}</div><div class="c-stat-label">⏳ รอดำเนินการ</div></div>
+      <div class="c-stat active-c"><div class="c-stat-num" style="color:var(--accent2)">${inProgCount}</div><div class="c-stat-label">🚚 กำลังดำเนินการ</div></div>
+      <div class="c-stat done-c"><div class="c-stat-num" style="color:var(--green)">${done.length}</div><div class="c-stat-label">✅ ส่งสำเร็จ (รวม)</div></div>
+    </div>
+
+    ${active.length === 0 ? `<div class="empty"><div class="empty-icon">🎉</div><p>ไม่มีงานที่รอดำเนินการ</p><p style="font-size:0.8rem;margin-top:4px">รอรับงานใหม่จากระบบ...</p></div>` : ''}
+
+    ${active.map(s => {
+      const order = state.orders.find(o => o.id === s.orderId);
+      const isAssigned = s.status === 'assigned';
+      const isPacking = s.status === 'packaging';
+      const isDispatched = s.status === 'dispatched';
+      const cardClass = isAssigned ? 'urgent' : isDispatched ? 'inprogress' : '';
+
+      return `<div class="job-card ${cardClass}">
+        <div class="job-header">
+          <div>
+            <div class="job-id">📦 ${s.id}</div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">ออเดอร์: ${s.orderId} | 🔍 ${s.trackingCode}</div>
+          </div>
+          <span class="status-badge ${shipStatusCls[s.status]}">${shipStatusLabel[s.status]}</span>
+        </div>
+        <div class="job-info-row"><span class="icon">📍</span><div><strong>ที่อยู่จัดส่ง:</strong><br>${s.address}</div></div>
+        <div class="job-info-row"><span class="icon">💰</span><strong>มูลค่า:</strong> ฿${order?.total?.toLocaleString() || '—'}</div>
+        <div class="job-info-row"><span class="icon">📅</span><strong>วันจัดส่ง:</strong> ${s.dispatchDate || 'รอกำหนด'}</div>
+        ${isAssigned ? `<div style="background:#fef3c7;border-radius:8px;padding:9px 12px;font-size:0.8rem;color:#92400e;margin-top:8px;">⚠️ กรุณาไปรับสินค้าที่คลังสินค้าและแพ็คพัสดุ</div>` : ''}
+        ${isDispatched ? `<div class="map-placeholder">🗺️<span style="position:absolute;top:12px;left:12px;font-size:0.78rem;background:white;padding:3px 8px;border-radius:6px;font-weight:600;">กำลังนำทาง...</span></div>` : ''}
+        <div class="job-actions">
+          ${isAssigned ? `<button class="job-btn pickup" onclick="courierUpdateShipment('${s.id}','packaging')">📦 รับสินค้า & เริ่มแพ็ค</button>` : ''}
+          ${isPacking ? `<button class="job-btn pickup" onclick="courierUpdateShipment('${s.id}','dispatched')">🚚 ออกจัดส่งแล้ว</button>` : ''}
+          ${isDispatched ? `<button class="job-btn delivered-btn" onclick="courierUpdateShipment('${s.id}','delivered')">✅ ส่งสำเร็จ</button>` : ''}
+          <button class="job-btn problem" onclick="showToast('📞 กำลังติดต่อผู้ประสานงาน...','success')">📞 แจ้งปัญหา</button>
+        </div>
+      </div>`;
+    }).join('')}
+
+    ${done.length > 0 ? `
+      <div style="margin-top:24px;font-size:0.85rem;color:var(--muted);font-weight:600;margin-bottom:10px;">✅ งานที่ส่งสำเร็จวันนี้</div>
+      ${done.slice(0,3).map(s=>`<div class="job-card done-card">
+        <div class="job-header">
+          <div><div class="job-id" style="color:var(--green)">✓ ${s.id}</div><div style="font-size:0.74rem;color:var(--muted)">${s.orderId} | ส่งถึง ${s.deliveryDate}</div></div>
+          <span class="status-badge delivered">ส่งสำเร็จ</span>
+        </div>
+        <div class="job-info-row"><span class="icon">📍</span>${s.address}</div>
+      </div>`).join('')}
+    ` : ''}`;
+}
+
+function courierUpdateShipment(shipId, newStatus) {
+  const s = state.shipments.find(s => s.id === shipId); if (!s) return;
+  s.status = newStatus;
+  if (newStatus === 'packaging') s.steps.packaged = true;
+  if (newStatus === 'dispatched') {
+    s.steps.dispatched = true; s.dispatchDate = new Date().toISOString().split('T')[0];
+    const o = state.orders.find(o => o.id === s.orderId); if (o) o.status = 'shipped';
+  }
+  if (newStatus === 'delivered') {
+    s.steps.delivered = true; s.deliveryDate = new Date().toISOString().split('T')[0];
+    const o = state.orders.find(o => o.id === s.orderId); if (o) o.status = 'delivered';
+    const c = getMyCourier(); if (c && c.activeOrders > 0) c.activeOrders--;
+  }
+  updatePendingBadge();
+  renderCourierSection('jobs');
+  const labels = { packaging: '📦 รับสินค้าแล้ว กำลังแพ็ค', dispatched: '🚚 ออกจัดส่งแล้ว!', delivered: '✅ ส่งสำเร็จ! ขอบคุณ 🎉' };
+  showToast(labels[newStatus] || 'อัพเดตแล้ว', 'success');
+}
+
+function courierMapHTML() {
+  const myShips = getMyShipments().filter(s => s.status === 'dispatched');
+  return `
+    <div><h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:6px;">🗺️ แผนที่นำทาง</h2>
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:20px;">แสดงเส้นทางสำหรับงานที่กำลังจัดส่ง</p></div>
+    ${myShips.length === 0 ? `<div class="empty"><div class="empty-icon">🗺️</div><p>ไม่มีงานที่กำลังจัดส่ง</p></div>` : myShips.map(s=>`
+      <div class="job-card inprogress" style="margin-bottom:14px;">
+        <div class="job-header"><div class="job-id">🚚 ${s.id}</div><span class="status-badge dispatched">กำลังจัดส่ง</span></div>
+        <div class="job-info-row"><span class="icon">📍</span><strong>ปลายทาง:</strong> ${s.address}</div>
+        <div style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-radius:14px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:12px;position:relative;overflow:hidden;font-size:0.85rem;color:var(--accent2);">
+          <div style="font-size:3rem;margin-bottom:8px;">🗺️</div>
+          <div style="font-weight:700;">กำลังนำทางไปยัง</div>
+          <div style="font-size:0.78rem;margin-top:4px;max-width:260px;text-align:center;">${s.address}</div>
+          <div style="position:absolute;bottom:14px;right:20px;font-size:1.8rem;animation:bounce 1.5s infinite;">📍</div>
+        </div>
+        <div class="job-actions" style="margin-top:12px;">
+          <button class="job-btn delivered-btn" onclick="courierUpdateShipment('${s.id}','delivered')">✅ ถึงปลายทาง ส่งสำเร็จ</button>
+          <button class="job-btn problem" onclick="showToast('📞 กำลังโทรหาลูกค้า...','success')">📞 โทรหาลูกค้า</button>
+        </div>
+      </div>`).join('')}`;
+}
+
+function courierHistoryHTML() {
+  const done = getMyShipments().filter(s => s.status === 'delivered');
+  return `
+    <div><h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:6px;">📋 ประวัติการส่ง</h2>
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:20px;">รายการที่ส่งสำเร็จทั้งหมด</p></div>
+    <div style="background:white;border-radius:16px;padding:20px;">
+      ${done.length === 0 ? '<div class="empty" style="padding:30px"><div class="empty-icon">📋</div><p>ยังไม่มีประวัติการส่ง</p></div>' : `
+      <div class="history-row header"><span>พัสดุ</span><span>ที่อยู่</span><span>วันส่ง</span><span>สถานะ</span></div>
+      ${done.map(s=>`<div class="history-row">
+        <div><div style="font-weight:700;font-size:0.83rem;color:var(--accent2)">${s.id}</div><div style="font-size:0.74rem;color:var(--muted)">${s.orderId}</div></div>
+        <div style="font-size:0.8rem">${s.address.substring(0,30)}${s.address.length>30?'...':''}</div>
+        <div style="font-size:0.8rem">${s.deliveryDate||'—'}</div>
+        <span class="status-badge delivered">✅ สำเร็จ</span>
+      </div>`).join('')}`}
+    </div>`;
+}
+
+function courierEarningsHTML() {
+  const courier = getMyCourier();
+  const done = getMyShipments().filter(s => s.status === 'delivered');
+  const totalEarnings = done.length * 35; // 35 บาท/งาน
+  const todayDone = done.filter(s => s.deliveryDate === new Date().toISOString().split('T')[0]).length;
+  const weekEarnings = done.length * 35;
+  const heights = [40, 65, 30, 80, 55, 90, 70];
+  const days = ['จ','อ','พ','พฤ','ศ','ส','อา'];
+  return `
+    <div><h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:6px;">💰 รายได้ของฉัน</h2>
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:20px;">สรุปรายได้และผลการทำงาน</p></div>
+    <div class="earnings-card">
+      <div class="earnings-title">รายได้รวมทั้งหมด</div>
+      <div class="earnings-amount">฿${totalEarnings.toLocaleString()}</div>
+      <div class="earnings-sub">จาก ${done.length} งานที่ส่งสำเร็จ</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+      <div class="c-stat done-c"><div class="c-stat-num" style="color:var(--green)">฿${(todayDone*35).toLocaleString()}</div><div class="c-stat-label">วันนี้</div></div>
+      <div class="c-stat active-c"><div class="c-stat-num" style="color:var(--accent2)">฿${weekEarnings.toLocaleString()}</div><div class="c-stat-label">สัปดาห์นี้</div></div>
+    </div>
+    <div style="background:white;border-radius:16px;padding:20px;">
+      <div class="courier-section-title">กราฟรายได้รายสัปดาห์</div>
+      <div class="chart-bar-wrap">${heights.map(h=>`<div class="chart-bar" style="height:${h}%;background:var(--green)"></div>`).join('')}</div>
+      <div class="chart-labels">${days.map(d=>`<div class="chart-label">${d}</div>`).join('')}</div>
+    </div>
+    <div style="background:white;border-radius:16px;padding:20px;margin-top:14px;">
+      <div class="courier-section-title">สรุปผลงาน</div>
+      <div class="history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>ค่าจัดส่งต่องาน</span><strong>฿35</strong></div>
+      <div class="history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>งานส่งสำเร็จ</span><strong style="color:var(--green)">${done.length} งาน</strong></div>
+      <div class="history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>งานที่รับอยู่</span><strong style="color:var(--accent2)">${getMyShipments().filter(s=>s.status!=='delivered').length} งาน</strong></div>
+      <div class="history-row" style="padding:8px 0"><span>โซนที่รับผิดชอบ</span><strong>${courier?.zone||'—'}</strong></div>
+    </div>`;
+}
+
+function courierProfileHTML() {
+  const courier = getMyCourier();
+  return `
+    <div><h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:6px;">👤 โปรไฟล์ Courier</h2>
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:20px;">ข้อมูลส่วนตัวและการตั้งค่า</p></div>
+    <div style="background:white;border-radius:16px;padding:26px;max-width:520px;">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+        <div style="width:72px;height:72px;border-radius:50%;background:var(--accent2);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:800;">${state.user?.username[0]}</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;">${state.user?.username}</div>
+          <div style="font-size:0.8rem;color:var(--muted)">🏍️ Courier | ID: ${courier?.id}</div>
+          <span class="status-badge ${courier?.status==='available'?'shipped':'processing'}" style="margin-top:5px;display:inline-flex">${courier?.status==='available'?'พร้อมรับงาน':'ไม่ว่าง'}</span>
+        </div>
+      </div>
+      <div class="form-group"><label>ชื่อ</label><input type="text" value="${state.user?.username}" id="c-edit-name"></div>
+      <div class="form-group"><label>อีเมล</label><input type="email" value="${state.user?.email}" id="c-edit-email"></div>
+      <div class="form-group"><label>เบอร์โทร</label><input type="text" value="${courier?.phone}" id="c-edit-phone"></div>
+      <div class="form-group"><label>ยานพาหนะ</label>
+        <select id="c-edit-vehicle">
+          <option ${courier?.vehicle==='มอเตอร์ไซค์'?'selected':''}>มอเตอร์ไซค์</option>
+          <option ${courier?.vehicle==='รถยนต์'?'selected':''}>รถยนต์</option>
+          <option ${courier?.vehicle==='จักรยาน'?'selected':''}>จักรยาน</option>
+        </select>
+      </div>
+      <div class="form-group"><label>โซนที่รับผิดชอบ</label><input type="text" value="${courier?.zone}" readonly style="background:var(--paper);color:var(--muted)"></div>
+      <button class="btn-primary" style="max-width:150px" onclick="saveCourierProfile()">💾 บันทึก</button>
+      <button class="toggle-status-btn" style="margin-left:10px;padding:11px 18px;" onclick="toggleCourierStatus()">🔄 เปลี่ยนสถานะ</button>
+    </div>`;
+}
+
+function saveCourierProfile() {
+  const courier = getMyCourier(); if (!courier) return;
+  courier.phone = document.getElementById('c-edit-phone')?.value || courier.phone;
+  courier.vehicle = document.getElementById('c-edit-vehicle')?.value || courier.vehicle;
+  if (state.user) {
+    state.user.username = document.getElementById('c-edit-name')?.value || state.user.username;
+    state.user.email = document.getElementById('c-edit-email')?.value || state.user.email;
+    document.getElementById('user-label').textContent = 'สวัสดี, ' + state.user.username;
+    document.getElementById('c-name').textContent = state.user.username;
+  }
+  showToast('✅ บันทึกข้อมูลแล้ว', 'success');
+}
+
+// TOAST
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// INIT
+document.querySelectorAll('.page,#page-admin,#page-courier').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+</script>
+</body>
+</html>
